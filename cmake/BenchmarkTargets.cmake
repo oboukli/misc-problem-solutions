@@ -58,6 +58,7 @@ forfun_target_config(
     "primality_benchmark.cpp"
     "product_except_self_benchmark.cpp"
     "project_euler/p0001_multiples_of_3_or_5_benchmark.cpp"
+    "range_bitwise_and_benchmark.cpp"
     "search/binary_search_benchmark.cpp"
     "search/koko_eating_bananas_benchmark.cpp"
     "search/minimum_rotated_element_benchmark.cpp"

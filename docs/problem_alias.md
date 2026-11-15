@@ -79,6 +79,7 @@ benchmarks.
 | Palindromic Number                | 9. Palindrome Number                     |
 | Permutation in String             | 567. Permutation in String               |
 | Product of Array Except Self      | 238. Product of Array Except Self        |
+| Range Bitwise AND                 | 201. Bitwise AND of Numbers Range        |
 | Reverse Forward List              | 206. Reverse Linked List                 |
 | Search Matrix                     | 74. Search a 2D Matrix                   |
 | Set Matrix Zeroes                 | 73. Set Matrix Zeroes                    |
