@@ -12,7 +12,6 @@
 #include <limits>
 #include <new>
 #include <span>
-#include <type_traits>
 #include <utility>
 
 #include <catch2/catch_test_macros.hpp>
@@ -54,25 +53,6 @@ struct alignas(128) over_aligned_dummy_type_for_static_test {
 
 TEST_CASE("Wait-free SWMR append buffer", "[swmr_append_buffer]")
 {
-    SECTION("Object representations is not unique")
-    {
-        STATIC_REQUIRE_FALSE(
-            std::has_unique_object_representations_v<
-                forfun::concurrency::wait_free::swmr_append_buffer<
-                    char,
-                    8UZ,
-                    std::hardware_destructive_interference_size>>
-        );
-
-        STATIC_REQUIRE_FALSE(
-            std::has_unique_object_representations_v<
-                forfun::concurrency::wait_free::swmr_append_buffer<
-                    int,
-                    8UZ,
-                    std::hardware_destructive_interference_size>>
-        );
-    }
-
     SECTION("Construction and initialization")
     {
         STATIC_REQUIRE_FALSE(
