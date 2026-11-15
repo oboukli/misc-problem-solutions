@@ -76,7 +76,7 @@ public:
         );
     }
 
-    dummy_with_tracked_destructor(dummy_with_tracked_destructor const&) noexcept
+    dummy_with_tracked_destructor(dummy_with_tracked_destructor const&)
         = default;
 
     dummy_with_tracked_destructor(dummy_with_tracked_destructor&&) noexcept
@@ -93,7 +93,7 @@ public:
         );
     }
 
-    auto operator=(dummy_with_tracked_destructor const&) noexcept
+    auto operator=(dummy_with_tracked_destructor const&)
         -> dummy_with_tracked_destructor& = default;
 
     auto operator=(dummy_with_tracked_destructor&&) noexcept
@@ -193,7 +193,7 @@ TEMPLATE_TEST_CASE_SIG(
         REQUIRE_FALSE(buffer.empty());
     }
 
-    SECTION("Emplace affects span size")
+    SECTION("Emplace affects span's size")
     {
         buffer_type buffer{};
 
@@ -304,6 +304,7 @@ TEMPLATE_TEST_CASE_SIG(
     SECTION("Reset call on non-empty non-full buffer")
     {
         buffer_type buffer{};
+
         buffer.emplace_back(1);
         buffer.emplace_back(2);
         buffer.emplace_back(3);
@@ -326,6 +327,7 @@ TEMPLATE_TEST_CASE_SIG(
     {
         {
             buffer_type buffer{};
+
             buffer.emplace_back(1);
         }
 
@@ -336,6 +338,7 @@ TEMPLATE_TEST_CASE_SIG(
     {
         {
             buffer_type buffer{};
+
             buffer.emplace_back(1);
             buffer.emplace_back(2);
             buffer.emplace_back(3);
@@ -389,6 +392,7 @@ TEST_CASE(
             8UZ,
             std::hardware_destructive_interference_size>
             buffer{};
+
         buffer.emplace_back(1);
         buffer.emplace_back(2);
         buffer.emplace_back(3);
@@ -414,6 +418,7 @@ TEST_CASE(
             8UZ,
             std::hardware_destructive_interference_size>
             buffer{};
+
         buffer.emplace_back(10);
         buffer.emplace_back(20);
         buffer.emplace_back(30);
@@ -457,6 +462,7 @@ TEST_CASE(
                 8UZ,
                 std::hardware_destructive_interference_size>
                 buffer{};
+
             buffer.emplace_back(1);
             buffer.emplace_back(2);
             buffer.emplace_back(3);
@@ -561,6 +567,77 @@ TEST_CASE(
         REQUIRE(dummy_with_tracked_destructor::alive_instances() == 0UZ);
     }
 
+    SECTION("Benchmark case")
+    {
+        constexpr std::size_t const capacity{16};
+
+        int const volatile input_value{502807};
+
+        // NOLINTNEXTLINE(cppcoreguidelines-init-variables)
+        int volatile val /*[[indeterminate]]*/;
+
+        forfun::concurrency::wait_free::swmr_append_buffer<
+            int,
+            capacity,
+            std::hardware_destructive_interference_size>
+            buffer{};
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        buffer.emplace_back(input_value);
+        val = buffer.to_span().back();
+
+        REQUIRE(val == 502807);
+    }
+}
+
+TEST_CASE(
+    "Wait-free SWMR append buffer (concurrency cases)", "[swmr_append_buffer]"
+)
+{
     SECTION("One writer and one reader of int values (immediate write)")
     {
         constexpr std::size_t const buffer_size{8};
@@ -568,20 +645,14 @@ TEST_CASE(
         static constexpr auto const expected
             = {208739, 208759, 208787, 208799, 208807, 208837, 208843, 208877};
 
-        using SizeType = forfun::concurrency::wait_free::swmr_append_buffer<
+        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
             int,
             buffer_size,
-            std::hardware_destructive_interference_size>::size_type;
-        using ValueType = forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            buffer_size,
-            std::hardware_destructive_interference_size>::value_type;
+            std::hardware_destructive_interference_size>;
+        using SizeType = BufferType::size_type;
+        using ValueType = BufferType::value_type;
 
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            buffer_size,
-            std::hardware_destructive_interference_size>
-            buffer{};
+        BufferType buffer;
 
         std::vector<ValueType> reader_bag{};
         reader_bag.reserve(buffer_size);
@@ -631,18 +702,14 @@ TEST_CASE(
     {
         static constexpr std::size_t const buffer_size{8};
 
-        using ValueType = dummy_aggregate;
-
-        using SizeType = forfun::concurrency::wait_free::swmr_append_buffer<
-            ValueType,
+        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
+            dummy_aggregate,
             buffer_size,
-            std::hardware_destructive_interference_size>::size_type;
+            std::hardware_destructive_interference_size>;
+        using SizeType = BufferType::size_type;
+        using ValueType = BufferType::value_type;
 
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            ValueType,
-            buffer_size,
-            std::hardware_destructive_interference_size>
-            buffer{};
+        BufferType buffer;
 
         std::vector<ValueType> reader_bag{};
         reader_bag.reserve(buffer_size);
@@ -708,20 +775,14 @@ TEST_CASE(
         static constexpr auto const expected
             = {208739, 208759, 208787, 208799, 208807, 208837, 208843, 208877};
 
-        using SizeType = forfun::concurrency::wait_free::swmr_append_buffer<
+        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
             int,
             buffer_size,
-            std::hardware_destructive_interference_size>::size_type;
-        using ValueType = forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            buffer_size,
-            std::hardware_destructive_interference_size>::value_type;
+            std::hardware_destructive_interference_size>;
+        using SizeType = BufferType::size_type;
+        using ValueType = BufferType::value_type;
 
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            buffer_size,
-            std::hardware_destructive_interference_size>
-            buffer{};
+        BufferType buffer;
 
         std::vector<ValueType> reader_bag{};
         reader_bag.reserve(buffer_size);
@@ -777,18 +838,14 @@ TEST_CASE(
 
         static constexpr std::size_t const buffer_size{8};
 
-        using ValueType = dummy_aggregate;
-
-        using SizeType = forfun::concurrency::wait_free::swmr_append_buffer<
-            ValueType,
+        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
+            dummy_aggregate,
             buffer_size,
-            std::hardware_destructive_interference_size>::size_type;
+            std::hardware_destructive_interference_size>;
+        using SizeType = BufferType::size_type;
+        using ValueType = BufferType::value_type;
 
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            ValueType,
-            buffer_size,
-            std::hardware_destructive_interference_size>
-            buffer{};
+        BufferType buffer;
 
         std::vector<ValueType> reader_bag{};
         reader_bag.reserve(buffer_size);
@@ -847,68 +904,5 @@ TEST_CASE(
         }
 
         REQUIRE_THAT(reader_bag, Catch::Matchers::RangeEquals(expected));
-    }
-
-    SECTION("Benchmark case")
-    {
-        constexpr std::size_t const capacity{16};
-
-        // NOLINTNEXTLINE(cppcoreguidelines-init-variables)
-        int volatile val /*[[indeterminate]]*/;
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            capacity,
-            std::hardware_destructive_interference_size>
-            buffer{};
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        buffer.emplace_back(502807);
-        val = buffer.to_span().back();
-
-        REQUIRE(val == 502807);
     }
 }
