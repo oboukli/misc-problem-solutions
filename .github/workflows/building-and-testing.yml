@@ -1110,8 +1110,8 @@ jobs:
   clang_asan_ubsan:
     name: Build (Clang AddressSanitizer and UndefinedBehaviorSanitizer)
     env:
-      CONFIGURE_PRESET_NAME: clang-asan-ubsan
-      BINARY_DIR: ${{ github.workspace }}/out/build/clang-asan-ubsan
+      CONFIGURE_PRESET_NAME: asan-ubsan
+      BINARY_DIR: ${{ github.workspace }}/out/build/asan-ubsan
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
       ASAN_OPTIONS: check_initialization_order=1:detect_stack_use_after_return=1:detect_leaks=1
       ASAN_SYMBOLIZER_PATH: /usr/bin/llvm-symbolizer-23
@@ -1205,8 +1205,8 @@ jobs:
   clang_thread_sanitizers:
     name: Build (Clang ThreadSanitizer)
     env:
-      CONFIGURE_PRESET_NAME: clang-tsan
-      BINARY_DIR: ${{ github.workspace }}/out/build/clang-tsan
+      CONFIGURE_PRESET_NAME: tsan
+      BINARY_DIR: ${{ github.workspace }}/out/build/tsan
       TSAN_OPTIONS: enable_adaptive_delay=1:adaptive_delay_aggressiveness=50
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
     strategy:

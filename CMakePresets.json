@@ -172,9 +172,9 @@
       }
     },
     {
-      "name": "clang-asan-ubsan",
-      "displayName": "Clang ASan and UBSan",
-      "description": "Build with Clang's AddressSanitizer and UndefinedBehaviorSanitizer",
+      "name": "asan-ubsan",
+      "displayName": "ASan and UBSan",
+      "description": "Build with GCC/Clang's AddressSanitizer and UndefinedBehaviorSanitizer",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
@@ -196,8 +196,7 @@
         "FORFUN_FEATURE_BENCHMARKS": "ON",
         "FORFUN_FEATURE_FUZZ_TESTS": "OFF",
         "FORFUN_FEATURE_SUPPORT": "ON",
-        "FORFUN_FEATURE_TESTS": "ON",
-        "MI_TRACK_ASAN": "ON"
+        "FORFUN_FEATURE_TESTS": "ON"
       },
       "condition": {
         "type": "inList",
@@ -209,9 +208,9 @@
       }
     },
     {
-      "name": "clang-tsan",
-      "displayName": "Clang TSan",
-      "description": "Build with Clang's ThreadSanitizer",
+      "name": "tsan",
+      "displayName": "TSan",
+      "description": "Build with GCC/Clang's ThreadSanitizer",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
