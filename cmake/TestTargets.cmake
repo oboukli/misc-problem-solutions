@@ -171,7 +171,6 @@ forfun_target_config(
   SOURCES_DIR "test"
   SOURCES
     "add_two_numbers_c_test.cpp"
-    "catch2_custom/test_run_listener.cpp"
     "container/forward_list_cycle_test.cpp"
     "container/forward_list_test.cpp"
     "container/internal/list_const_iterator_test.cpp"
