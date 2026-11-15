@@ -124,6 +124,7 @@ forfun_target_config(
     "primality_test.cpp"
     "product_except_self_test.cpp"
     "project_euler/p0001_multiples_of_3_or_5_test.cpp"
+    "range_bitwise_and_test.cpp"
     "search/binary_search_test.cpp"
     "search/koko_eating_bananas_test.cpp"
     "search/minimum_rotated_element_test.cpp"
