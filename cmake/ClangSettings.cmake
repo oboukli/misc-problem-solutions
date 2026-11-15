@@ -224,28 +224,6 @@ function(forfun_clang_properties target)
     )
   endif()
 
-  if(FORFUN_TSAN_BUILD)
-    target_compile_options(
-    "${target}"
-    PRIVATE
-      $<$<COMPILE_LANGUAGE:C,CXX>:
-        -fsanitize=thread
-        -fno-omit-frame-pointer
-        -fno-sanitize-recover=all
-        -fPIE
-      >
-    )
-
-    target_link_options(
-      "${target}"
-      PRIVATE
-        -fsanitize=thread
-        -pie
-        -flto
-        -fno-omit-frame-pointer
-    )
-  endif()
-
   if(FORFUN_ASAN_UBSAN_BUILD)
     target_compile_options(
     "${target}"
@@ -299,6 +277,28 @@ function(forfun_clang_properties target)
         -fno-omit-frame-pointer
         -fno-sanitize-recover=all
         -fvisibility=default
+    )
+  endif()
+
+  if(FORFUN_TSAN_BUILD)
+    target_compile_options(
+    "${target}"
+    PRIVATE
+      $<$<COMPILE_LANGUAGE:C,CXX>:
+        -fsanitize=thread
+        -fno-omit-frame-pointer
+        -fno-sanitize-recover=all
+        -fPIE
+      >
+    )
+
+    target_link_options(
+      "${target}"
+      PRIVATE
+        -fsanitize=thread
+        -pie
+        -flto
+        -fno-omit-frame-pointer
     )
   endif()
 endfunction()
