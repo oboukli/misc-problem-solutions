@@ -72,6 +72,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         static constexpr std::array const expected_visit_log{'a'};
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -105,6 +106,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         static constexpr std::array const expected_visit_log{'a'};
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -144,6 +146,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         static constexpr std::array const expected_visit_log{'b', 'a'};
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -183,6 +186,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         static constexpr std::array const expected_visit_log{'a', 'b'};
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -224,6 +228,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         static constexpr std::array const expected_visit_log{'a', 'b', 'c'};
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -264,6 +269,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         static constexpr std::array const expected_visit_log{'b', 'c'};
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -305,6 +311,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         static constexpr std::array const expected_visit_log{'b', 'c', 'a'};
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -354,6 +361,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         };
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -403,6 +411,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         };
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -456,6 +465,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         };
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -509,6 +519,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         };
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );
@@ -562,6 +573,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         };
 
         REQUIRE(visit_state == expected_state_list);
+
         REQUIRE_THAT(
             visit_log, Catch::Matchers::RangeEquals(expected_visit_log)
         );

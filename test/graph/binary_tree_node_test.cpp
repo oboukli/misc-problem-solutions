@@ -15,7 +15,9 @@ TEST_CASE("Binary tree node", "[binary_tree_node]")
         static constexpr forfun::graph::binary_tree_node const node{};
 
         REQUIRE(node.left_node_ == nullptr);
+
         REQUIRE(node.right_node_ == nullptr);
+
         REQUIRE(node.value_ == decltype(node)::value_type{});
     }
 
@@ -24,7 +26,9 @@ TEST_CASE("Binary tree node", "[binary_tree_node]")
         static constexpr forfun::graph::binary_tree_node const node{77232917};
 
         REQUIRE(node.left_node_ == nullptr);
+
         REQUIRE(node.right_node_ == nullptr);
+
         REQUIRE(node.value_ == decltype(node)::value_type{77232917});
     }
 
@@ -35,7 +39,9 @@ TEST_CASE("Binary tree node", "[binary_tree_node]")
         forfun::graph::binary_tree_node const node{74207281, &left, &right};
 
         REQUIRE(node.left_node_ == &left);
+
         REQUIRE(node.right_node_ == &right);
+
         REQUIRE(node.value_ == decltype(node)::value_type{74207281});
     }
 }

@@ -8,14 +8,16 @@
 
 #include <forfun/graph/binary_tree_node.hpp>
 
-TEST_CASE("Binary tree node", "[binary_tree_node_static]")
+TEST_CASE("Binary tree node", "[binary_tree_node]")
 {
     SECTION("Constructor 1")
     {
         static constexpr forfun::graph::binary_tree_node const node{};
 
         STATIC_REQUIRE(node.left_node_ == nullptr);
+
         STATIC_REQUIRE(node.right_node_ == nullptr);
+
         STATIC_REQUIRE(node.value_ == decltype(node)::value_type{});
     }
 
@@ -24,7 +26,9 @@ TEST_CASE("Binary tree node", "[binary_tree_node_static]")
         static constexpr forfun::graph::binary_tree_node const node{136279841};
 
         STATIC_REQUIRE(node.left_node_ == nullptr);
+
         STATIC_REQUIRE(node.right_node_ == nullptr);
+
         STATIC_REQUIRE(node.value_ == decltype(node)::value_type{136279841});
     }
 }
