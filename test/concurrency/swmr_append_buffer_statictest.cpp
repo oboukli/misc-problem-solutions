@@ -166,6 +166,13 @@ TEMPLATE_TEST_CASE(
             forfun::concurrency::wait_free::variant_1::swmr_append_buffer,
             TestType>::run();
     }
+
+    SECTION("variant_2")
+    {
+        swmr_append_buffer_static_test<
+            forfun::concurrency::wait_free::variant_2::swmr_append_buffer,
+            TestType>::run();
+    }
 }
 
 #ifdef __clang__
@@ -180,7 +187,8 @@ TEMPLATE_TEST_CASE_SIG(
     ((template <typename, std::size_t, std::size_t> typename ContainerTemplate),
         ContainerTemplate),
     // clang-format on
-    forfun::concurrency::wait_free::variant_1::swmr_append_buffer
+    forfun::concurrency::wait_free::variant_1::swmr_append_buffer,
+    forfun::concurrency::wait_free::variant_2::swmr_append_buffer
 )
 {
     SECTION("Custom cache-line separation")
@@ -222,7 +230,8 @@ TEMPLATE_TEST_CASE_SIG(
     ((template <typename, std::size_t, std::size_t> typename ContainerTemplate),
         ContainerTemplate),
     // clang-format on
-    forfun::concurrency::wait_free::variant_1::swmr_append_buffer
+    forfun::concurrency::wait_free::variant_1::swmr_append_buffer,
+    forfun::concurrency::wait_free::variant_2::swmr_append_buffer
 )
 {
     constexpr auto max_object_size{

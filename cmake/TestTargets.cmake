@@ -210,6 +210,7 @@ target_link_libraries(
 target_link_libraries(
   test_driver_lock_free
   PRIVATE
+    forfun_common
     forfun_lock_free
 )
 
