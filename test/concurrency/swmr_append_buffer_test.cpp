@@ -162,7 +162,11 @@ TEMPLATE_TEST_CASE_SIG(
     (int, 4UZ, forfun::concurrency::wait_free::variant_2::swmr_append_buffer),
     (int, 8UZ, forfun::concurrency::wait_free::variant_2::swmr_append_buffer),
     (int, 16UZ, forfun::concurrency::wait_free::variant_2::swmr_append_buffer),
-    (int, 17UZ, forfun::concurrency::wait_free::variant_2::swmr_append_buffer)
+    (int, 17UZ, forfun::concurrency::wait_free::variant_2::swmr_append_buffer),
+    (int, 4UZ, forfun::concurrency::wait_free::variant_3::swmr_append_buffer),
+    (int, 8UZ, forfun::concurrency::wait_free::variant_3::swmr_append_buffer),
+    (int, 16UZ, forfun::concurrency::wait_free::variant_3::swmr_append_buffer),
+    (int, 17UZ, forfun::concurrency::wait_free::variant_3::swmr_append_buffer)
 )
 {
     using buffer_type
@@ -374,7 +378,8 @@ TEMPLATE_TEST_CASE_SIG(
         Container),
     // clang-format on
     (forfun::concurrency::wait_free::variant_1::swmr_append_buffer),
-    (forfun::concurrency::wait_free::variant_2::swmr_append_buffer)
+    (forfun::concurrency::wait_free::variant_2::swmr_append_buffer),
+    (forfun::concurrency::wait_free::variant_3::swmr_append_buffer)
 )
 {
     SECTION("One-element buffer resets and refills")
@@ -653,7 +658,8 @@ TEMPLATE_TEST_CASE_SIG(
         Container),
     // clang-format on
     (forfun::concurrency::wait_free::variant_1::swmr_append_buffer),
-    (forfun::concurrency::wait_free::variant_2::swmr_append_buffer)
+    (forfun::concurrency::wait_free::variant_2::swmr_append_buffer),
+    (forfun::concurrency::wait_free::variant_3::swmr_append_buffer)
 )
 {
     SECTION("One writer and one reader of int values (immediate write)")

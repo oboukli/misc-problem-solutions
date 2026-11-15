@@ -170,5 +170,77 @@ TEST_CASE("SWMR append buffer benchmarking", "[benchmark][swmr_append_buffer]")
             }
         )
 
+        .run(
+            NAMEOF_RAW(
+                variant_3::swmr_append_buffer<
+                    int,
+                    capacity,
+                    std::hardware_destructive_interference_size>{}
+            )
+                .c_str(),
+            [] noexcept -> void {
+                int const volatile input_value{502807};
+
+                // NOLINTNEXTLINE(cppcoreguidelines-init-variables)
+                int volatile val /*[[indeterminate]]*/;
+
+                variant_3::swmr_append_buffer<
+                    int,
+                    capacity,
+                    std::hardware_destructive_interference_size>
+                    buffer{};
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                buffer.emplace_back(input_value);
+                val = buffer.to_span().back();
+
+                ankerl::nanobench::doNotOptimizeAway(&val);
+            }
+        )
+
         ;
 }
