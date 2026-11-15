@@ -124,7 +124,7 @@ The code is written in standards-compliant C90 and C++23 and is known to compile
 with the following compilers.
 
 - AppleClang 21.0.0
-- Clang 22.1.7
+- Clang 23.1.7
 - GCC 14.2.0
 - MSVC 19.50
 
@@ -261,27 +261,29 @@ Fuzz testing, static analysis with Clang Tidy, and code style checking with
 Clang Format are not enabled on GitHub Actions to avoid over-utilization of CI
 resources.
 
-## Leveraging artificial intelligence (AI)
+## Leveraging artificial intelligence (AI/LLMs)
 
-Some configuration, e.g. that for CMake, may or may not leverage LLM tools
-(ChatGPT and GitHub Copilot). However, the solutions themselves are not
-AI-assisted.
+This project makes limited use of AI/LLM tools, as described herein.
 
-In the hosting Git repository, any commit that contain AI-generated code or
-AI-assisted configuration is labeled as AI-assisted in the body of the Git
-commit message. In addition GitHub pull request containing AI-assisted commits
-are labeled as such.
+Some configuration, e.g. that for CMake, may leverage LLM tools. However, the
+solutions themselves are not LLM-generated.
 
-Some code or text in this repository may be reviewed with AI and not marked as
-such if no AI-output makes its way to the final work.
+In the hosting Git repository, any commit that contains LLM-generated code or
+LLM-assisted configuration may be labeled as AI-assisted in the body of the Git
+commit message. In addition pull request containing AI-assisted commits are
+usually labeled as such. Some code or text in this repository may be reviewed
+with AI and not marked as such, especially when no significant LLM-output makes
+it to the final work.
 
-Work under the `contrib/` directory may contain AI-generated code.
+Work under the `contrib/` directory may contain LLM-generated code.
 
 AI/LLM-based sources and tools may be utilized as learning and/or research media
 by the author of this work.
 
+Stubs and repetitive work may be LLM-generated, including code for testing.
+
 This document is written by the author of the code (owner of the repository).
-This document is not AI-generated.
+This document is not LLM-generated.
 
 ## Build artifacts
 
