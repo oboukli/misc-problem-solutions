@@ -1,0 +1,49 @@
+# Copyright (c) Omar Boukli-Hacene. All rights reserved.
+# Distributed under an MIT-style license that can be
+# found in the LICENSE file.
+
+# SPDX-License-Identifier: MIT
+
+name: Set up vcpkg
+description: Check out and bootstrap vcpkg and configure its GitHub Packages feed
+
+inputs:
+  github-token:
+    description: Token used to authenticate with GitHub Packages
+    required: true
+
+runs:
+  using: composite
+
+  steps:
+    - name: Check out vcpkg
+      uses: actions/checkout@v7
+      with:
+        repository: microsoft/vcpkg
+        path: ${{ github.workspace }}/vcpkg
+        persist-credentials: false
+
+    - name: Bootstrap vcpkg
+      shell: bash
+      run: ${{ github.workspace }}/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+
+    - name: Add NuGet sources
+      env:
+        FEED_URL: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+        GITHUB_OWNER: ${{ github.repository_owner }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      shell: bash
+      run: >-
+        unset VCPKG_FORCE_SYSTEM_BINARIES
+
+        NUGET="$(./vcpkg/vcpkg fetch nuget | tail -n 1)"
+
+        mono "${NUGET}" sources add
+        -source "${FEED_URL}"
+        -storepasswordincleartext
+        -name 'GitHubPackages'
+        -username "${GITHUB_OWNER}"
+        -password "${GITHUB_TOKEN}"
+
+        mono "${NUGET}" setapikey "${GITHUB_TOKEN}"
+        -source "${FEED_URL}"

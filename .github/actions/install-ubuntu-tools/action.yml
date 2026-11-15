@@ -1,0 +1,88 @@
+# Copyright (c) Omar Boukli-Hacene. All rights reserved.
+# Distributed under an MIT-style license that can be
+# found in the LICENSE file.
+
+# SPDX-License-Identifier: MIT
+
+name: Install tools
+description: Install LLVM, Valgrind, and other tools on Ubuntu
+
+runs:
+  using: composite
+
+  steps:
+    - name: Retrieve the LLVM archive signature
+      shell: bash
+      run: >-
+        curl
+        --fail
+        --location
+        --silent
+        --show-error
+        --proto '=https'
+        --tlsv1.2
+        --connect-timeout 10
+        --max-time 60
+        --retry 3
+        --output /tmp/llvm-snapshot.gpg.asc
+        https://apt.llvm.org/llvm-snapshot.gpg.key
+
+        gpg
+        --dearmor
+        --batch
+        --yes
+        --output /tmp/llvm-snapshot.gpg
+        /tmp/llvm-snapshot.gpg.asc
+
+        EXPECTED_FINGERPRINT=6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+
+        ACTUAL_FINGERPRINT="$(gpg
+        --show-keys
+        --with-colons /tmp/llvm-snapshot.gpg
+        | awk -F: '$1 == "fpr" { print $10; exit }')"
+
+        test "${ACTUAL_FINGERPRINT}" = "${EXPECTED_FINGERPRINT}"
+
+        sudo install -d -m 0755 /etc/apt/keyrings
+
+        sudo install -m 0644
+        /tmp/llvm-snapshot.gpg
+        /etc/apt/keyrings/llvm-snapshot.gpg
+
+    - name: Configure the LLVM repository
+      shell: bash
+      run: |-
+        echo "Types: deb
+        URIs: http://apt.llvm.org/resolute/
+        Suites: llvm-toolchain-resolute-23
+        Components: main
+        Signed-By: /etc/apt/keyrings/llvm-snapshot.gpg" \
+        | sudo tee /etc/apt/sources.list.d/llvm-toolchain-resolute.sources \
+        > /dev/null
+
+    - name: Install tools
+      shell: bash
+      run: >-
+        sudo apt-get update
+
+        sudo apt-get install
+        --assume-yes
+        --no-install-recommends
+        clang-23
+        clang-tools-23
+        libc++-23
+        libc++-23-dev
+        libc++abi-23-dev
+        libclang-rt-23-dev
+        lld-23
+        mono-complete
+        valgrind
+
+        sudo update-alternatives
+        --install /usr/bin/cc cc /usr/bin/clang-23 100
+
+        sudo update-alternatives
+        --install /usr/bin/c++ c++ /usr/bin/clang++-23 100
+
+        sudo update-alternatives
+        --install /usr/bin/ld ld /usr/bin/lld-23 100

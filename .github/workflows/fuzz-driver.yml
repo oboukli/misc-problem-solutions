@@ -33,76 +33,18 @@ jobs:
     runs-on: ubuntu-26.04
 
     steps:
-      - name: Retrieve the LLVM archive signature
-        run: |-
-          echo "Types: deb
-          URIs: http://apt.llvm.org/resolute/
-          Suites: llvm-toolchain-resolute-23
-          Components: main
-          Signed-By:
-          $(wget --output-document \
-          - https://apt.llvm.org/llvm-snapshot.gpg.key \
-          | sed -e 's/^$/./' -e 's/^/ /')" \
-          | sudo tee /etc/apt/sources.list.d/llvm-toolchain-resolute.sources \
-          > /dev/null
-
-      - name: Install tools
-        run: >-
-          sudo apt-get update
-
-          sudo apt-get install
-          clang-23
-          clang-tools-23
-          libc++-23
-          libc++-23-dev
-          libc++abi-23-dev
-          libfuzzer-23-dev
-          lld-23
-          mono-complete
-
-          sudo update-alternatives
-          --install /usr/bin/cc cc /usr/bin/clang-23 100
-
-          sudo update-alternatives
-          --install /usr/bin/c++ c++ /usr/bin/clang++-23 100
-
-          sudo update-alternatives
-          --install /usr/bin/ld ld /usr/bin/lld-23 100
-
       - name: Check out repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: Check out vcpkg
-        uses: actions/checkout@v7
+      - name: Install tools
+        uses: ./.github/actions/install-ubuntu-tools
+
+      - name: Set up vcpkg
+        uses: ./.github/actions/setup-vcpkg
         with:
-          repository: microsoft/vcpkg
-          path: ${{ github.workspace }}/vcpkg
-          persist-credentials: false
-
-      - name: Bootstrap vcpkg
-        run: ${{ github.workspace }}/vcpkg/bootstrap-vcpkg.sh -disableMetrics
-
-      - name: Add NuGet sources
-        env:
-          FEED_URL: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
-        run: >-
-          unset VCPKG_FORCE_SYSTEM_BINARIES
-
-          NUGET="$(./vcpkg/vcpkg fetch nuget | tail -n 1)"
-
-          mono "${NUGET}"
-          sources add
-          -source "${{ env.FEED_URL }}"
-          -storepasswordincleartext
-          -name 'GitHubPackages'
-          -username "${{ github.repository_owner }}"
-          -password "${{ secrets.GITHUB_TOKEN }}"
-
-          mono "${NUGET}"
-          setapikey "${{ secrets.GITHUB_TOKEN }}"
-          -source "${{ env.FEED_URL }}"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure CMake
         run: >-
