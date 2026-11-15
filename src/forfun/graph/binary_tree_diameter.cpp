@@ -38,17 +38,18 @@ using Pointer = binary_tree_node const*;
 
     auto const found_node_iter{tracker.find(node)};
 
-    [[maybe_unused]] auto const node_is_found{
-        found_node_iter != tracker.cend()
-    };
+    assert(found_node_iter != tracker.cend());
 
-    assert(node_is_found);
-
-#if __has_cpp_attribute(assume)
-    [[assume(node_is_found)]];
-#endif // __has_cpp_attribute(assume)
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wnull-dereference"
+#endif // defined(__GNUC__) && !defined(__clang__)
 
     return found_node_iter->second;
+
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif // defined(__GNUC__) && !defined(__clang__)
 }
 
 } // namespace
