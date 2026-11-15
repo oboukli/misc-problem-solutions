@@ -145,6 +145,7 @@ public:
         );
     }
 
+    /// Multi-reader-safe operation.
     [[nodiscard]] auto to_span() const noexcept -> span_type
     {
         using std::atomic_load_explicit;
@@ -258,7 +259,7 @@ template <typename Type, std::size_t Size, std::size_t CacheLineSeparation>
     // NOLINTNEXTLINE(readability-redundant-parentheses)
     and (std::has_single_bit(CacheLineSeparation))
     and (CacheLineSeparation >= alignof(std::atomic<std::size_t>))
-//  NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,clang-analyzer-optin.performance.Padding)
+// NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,clang-analyzer-optin.performance.Padding)
 class swmr_append_buffer final {
 private:
     using pointer = std::add_pointer_t<Type>;
@@ -562,6 +563,8 @@ public:
             == cursor_type{};
     }
 
+    /// Writer-only operation.
+    /// Strong exception guarantee.
     /// @note Undefined behavior when pushing to a full container.
     template <typename... Args>
     auto emplace_back(Args&&... args) noexcept -> const_reference
@@ -611,9 +614,7 @@ public:
         );
     }
 
-    /// Safe to call from producer and consumer threads.
-    //     It returns the prefix published at the time of the call.
-    // The span and its elements stay valid until reset_unsafe() or destruction.
+    /// Multi-reader-safe operation.
     [[nodiscard]] auto to_span() const noexcept -> span_type
     {
         using std::atomic_load_explicit;
@@ -634,19 +635,6 @@ public:
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC diagnostic pop
 #endif // defined(__GNUC__) && !defined(__clang__)
-    }
-
-    [[nodiscard]] auto to_span_unsafe() noexcept -> std::span<value_type>
-    {
-        using std::atomic_load_explicit;
-
-        auto const cursor_snapshot{
-            atomic_load_explicit(&write_cursor_, std::memory_order_relaxed)
-        };
-
-        return span_type(
-            storage_.elements_, static_cast<size_type>(cursor_snapshot)
-        );
     }
 
     [[nodiscard]] static constexpr auto capacity() noexcept -> size_type
@@ -673,9 +661,6 @@ private:
 #ifdef _MSC_VER
 #pragma warning(pop) // C4324
 #endif // _MSC_VER
-
-    std::array<std::byte, CacheLineSeparation - sizeof(cursor_type)>
-        end_of_object_padding_;
 
     auto reset_storage() noexcept -> void
     {

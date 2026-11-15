@@ -148,7 +148,7 @@ struct swmr_append_buffer_static_test final {
 } // namespace
 
 TEMPLATE_TEST_CASE(
-    "Lock-free SWMR append buffer",
+    "Wait-free SWMR append buffer",
     "[swmr_append_buffer]",
     char,
     int,
@@ -188,7 +188,7 @@ TEMPLATE_TEST_CASE(
 #endif // __clang__
 
 TEMPLATE_TEST_CASE_SIG(
-    "Lock-free SWMR append buffer alignment",
+    "Wait-free SWMR append buffer alignment",
     "[swmr_append_buffer]",
     // clang-format off
     ((template <typename, std::size_t, std::size_t> typename ContainerTemplate),
@@ -232,7 +232,7 @@ TEMPLATE_TEST_CASE_SIG(
 }
 
 TEMPLATE_TEST_CASE_SIG(
-    "Lock-free SWMR append buffer constraints",
+    "Wait-free SWMR append buffer constraints",
     "[swmr_append_buffer]",
     // clang-format off
     ((template <typename, std::size_t, std::size_t> typename ContainerTemplate),
