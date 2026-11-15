@@ -23,6 +23,8 @@
 
 namespace forfun::concurrency::wait_free {
 
+namespace variant_1 {
+
 /// Single-writer multiple non-claiming readers, bounded append-only buffer.
 ///
 /// Features:
@@ -218,6 +220,8 @@ private:
         }
     }
 };
+
+} // namespace variant_1
 
 } // namespace forfun::concurrency::wait_free
 
