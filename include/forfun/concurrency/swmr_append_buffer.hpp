@@ -51,10 +51,6 @@ template <typename Type, std::size_t Size, std::size_t CacheLineSeparation>
     and (CacheLineSeparation >= alignof(std::atomic<std::size_t>))
 // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,clang-analyzer-optin.performance.Padding)
 class swmr_append_buffer final {
-private:
-    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays)
-    using storage_type = std::byte[Size * sizeof(Type)];
-
 public:
     using size_type = std::size_t;
 
@@ -64,6 +60,11 @@ public:
         = std::add_lvalue_reference_t<std::add_const_t<value_type>>;
 
     using span_type = std::span<std::add_const_t<value_type>>;
+
+    [[nodiscard]] static constexpr auto capacity() noexcept -> size_type
+    {
+        return Size;
+    }
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init,modernize-use-equals-default)
     swmr_append_buffer() noexcept
@@ -97,6 +98,8 @@ public:
             == cursor_type{};
     }
 
+    /// Writer-only operation.
+    /// Strong exception guarantee.
     /// @note Undefined behavior when pushing to a full container.
     template <typename... Args>
     auto emplace_back(Args&&... args) noexcept -> const_reference
@@ -104,24 +107,22 @@ public:
         using std::atomic_load_explicit;
         using std::atomic_store_explicit;
 
-        auto const write_cursor_copy{
+        auto const cursor{
             atomic_load_explicit(&write_cursor_, std::memory_order_relaxed)
         };
 
-        assert(std::cmp_less(write_cursor_copy, capacity_));
+        assert(std::cmp_less(cursor, Size));
 
-        auto const* const ptr_emplaced{std::construct_at(
-            to_pointer(static_cast<std::size_t>(write_cursor_copy)),
+        auto const* const emplaced{std::construct_at(
+            to_pointer(static_cast<std::size_t>(cursor)),
             std::forward<Args>(args)...
         )};
 
         atomic_store_explicit(
-            &write_cursor_,
-            write_cursor_copy + cursor_type{1},
-            std::memory_order_release
+            &write_cursor_, cursor + cursor_type{1}, std::memory_order_release
         );
 
-        return *ptr_emplaced;
+        return *emplaced;
     }
 
     auto reset_unsafe() noexcept -> void
@@ -146,14 +147,7 @@ public:
         return span_type(to_pointer(0UZ), static_cast<size_type>(last));
     }
 
-    [[nodiscard]] static constexpr auto capacity() noexcept -> size_type
-    {
-        return capacity_;
-    }
-
 private:
-    static constexpr std::size_t const capacity_{Size};
-
     using const_pointer = std::add_pointer_t<std::add_const_t<value_type>>;
 
     using pointer = std::add_pointer_t<value_type>;
@@ -162,6 +156,9 @@ private:
     using cursor_type = std::size_t;
 
     static_assert(std::atomic<cursor_type>::is_always_lock_free);
+
+    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays)
+    using storage_type = std::byte[Size * sizeof(Type)];
 
     alignas(Type) storage_type storage_;
 
@@ -178,11 +175,6 @@ private:
 #ifdef _MSC_VER
 #pragma warning(pop) // C4324
 #endif // _MSC_VER
-
-    static_assert(CacheLineSeparation >= sizeof(cursor_type));
-
-    std::array<std::byte, CacheLineSeparation - sizeof(cursor_type)>
-        end_of_object_padding_;
 
     [[nodiscard]] auto
     to_pointer(this auto& self, std::size_t const offset) noexcept -> forfun::
@@ -204,22 +196,24 @@ private:
     {
         using std::atomic_load_explicit;
 
-        auto const write_cursor_copy{
+        static constexpr size_type const one{1};
+
+        auto const cursor{
             atomic_load_explicit(&write_cursor_, std::memory_order_relaxed)
         };
 
-        assert(std::cmp_less_equal(write_cursor_copy, capacity_));
+        assert(std::cmp_less_equal(cursor, Size));
 
         if constexpr (not std::is_trivially_destructible_v<value_type>)
         {
-            auto const size{static_cast<size_type>(write_cursor_copy)};
-            auto* reversed_first{
-                to_pointer(static_cast<size_type>(write_cursor_copy))
+            auto const size{static_cast<size_type>(cursor)};
+            auto const* const reversed_first{
+                to_pointer(static_cast<size_type>(cursor))
             };
             for (auto i{size}; i != size_type{}; --i)
             {
                 // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-                std::destroy_at(reversed_first + (i - size_type{1}));
+                std::destroy_at(reversed_first + (i - one));
             }
         }
     }
