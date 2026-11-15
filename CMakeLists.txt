@@ -41,11 +41,13 @@ forfun_target_config(
   forfun_common
   HEADERS
     "forfun/common/concepts.hpp"
+    "forfun/common/cplusplus.hpp"
     "forfun/common/io.hpp"
     "forfun/common/limits.hpp"
     "forfun/common/type_traits.hpp"
   SOURCES
     "forfun/common/concepts.cpp"
+    "forfun/common/cplusplus.cpp"
     "forfun/common/io.cpp"
     "forfun/common/limits.cpp"
     "forfun/common/type_traits.cpp"
