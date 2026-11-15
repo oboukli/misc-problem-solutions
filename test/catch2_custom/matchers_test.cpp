@@ -88,6 +88,7 @@ TEST_CASE("UnorderedNestedRangeEquals", "[matchers]")
         static constexpr std::array<std::array<int, 3>, 2> const actual{
             {{4, 5, 6}, {1, 2, 3}}
         };
+
         REQUIRE_FALSE(matcher.match(actual));
 
         REQUIRE(
