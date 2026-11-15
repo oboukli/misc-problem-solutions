@@ -18,8 +18,12 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: building-and-testing-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  msvc_debug_x86_64_windows:
+  msvc_debug_windows:
     name: Build (MSVC Debug on Windows)
     env:
       CC: cl.exe
@@ -29,11 +33,19 @@ jobs:
       BINARY_DIR: ${{ github.workspace }}/out/build/strict-compilation/Debug
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
+      VCPKG_TARGET_TRIPLET: ${{ matrix.triplet }}
     strategy:
+      fail-fast: false
       matrix:
-        os:
-          - windows-2025-vs2026
-          - windows-11-vs2026-arm
+        include:
+          - os: windows-2025-vs2026
+            architecture: x64
+            cmake_processor: AMD64
+            triplet: x64-windows
+          - os: windows-11-vs2026-arm
+            architecture: arm64
+            cmake_processor: ARM64
+            triplet: arm64-windows
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -63,13 +75,15 @@ jobs:
 
       - name: Configure CMake
         run: |-
-          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd"
-          cmake --preset ${{ env.CONFIGURE_PRESET_NAME }}
+          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd" ${{ matrix.architecture }}
+          cmake --preset ${{ env.CONFIGURE_PRESET_NAME }} ^
+            -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }} ^
+            -DCMAKE_SYSTEM_PROCESSOR=${{ matrix.cmake_processor }}
         shell: cmd
 
       - name: Build
         run: >-
-          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd"
+          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd" ${{ matrix.architecture }}
 
           cmake
           --build
@@ -134,7 +148,7 @@ jobs:
           --reporter console::out=-::colour-mode=ansi
         working-directory: ${{ env.BINARY_DIR }}
 
-  msvc_release_x86_64_windows:
+  msvc_release_windows:
     name: Build (MSVC Release on Windows)
     env:
       CC: cl.exe
@@ -144,11 +158,19 @@ jobs:
       BINARY_DIR: ${{ github.workspace }}/out/build/strict-compilation/Release
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
+      VCPKG_TARGET_TRIPLET: ${{ matrix.triplet }}
     strategy:
+      fail-fast: false
       matrix:
-        os:
-          - windows-2025-vs2026
-          - windows-11-vs2026-arm
+        include:
+          - os: windows-2025-vs2026
+            architecture: x64
+            cmake_processor: AMD64
+            triplet: x64-windows
+          - os: windows-11-vs2026-arm
+            architecture: arm64
+            cmake_processor: ARM64
+            triplet: arm64-windows
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -178,13 +200,15 @@ jobs:
 
       - name: Configure CMake
         run: |-
-          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd"
-          cmake --preset ${{ env.CONFIGURE_PRESET_NAME }}
+          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd" ${{ matrix.architecture }}
+          cmake --preset ${{ env.CONFIGURE_PRESET_NAME }} ^
+            -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }} ^
+            -DCMAKE_SYSTEM_PROCESSOR=${{ matrix.cmake_processor }}
         shell: cmd
 
       - name: Build
         run: >-
-          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd"
+          call "${{ github.workspace }}\support\msvc\setup_msvc.cmd" ${{ matrix.architecture }}
 
           cmake
           --build
@@ -249,21 +273,21 @@ jobs:
           --reporter console::out=-::colour-mode=ansi
         working-directory: ${{ env.BINARY_DIR }}
 
-  gcc_debug_x86_64_linux:
+  gcc_debug_linux:
     name: Build (GCC Debug Linux)
     env:
-      CC: /usr/bin/gcc-14
-      CXX: /usr/bin/g++-14
+      CC: /usr/bin/gcc-15
+      CXX: /usr/bin/g++-15
       CONFIGURE_PRESET_NAME: strict-compilation
       BUILD_PRESET_NAME: strict-compilation-debug
       BINARY_DIR: ${{ github.workspace }}/out/build/strict-compilation/Debug
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
     strategy:
+      fail-fast: false
       matrix:
         os:
           - ubuntu-26.04
           - ubuntu-26.04-arm
-          - ubuntu-24.04
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -330,15 +354,14 @@ jobs:
 
       - name: Run and instrument test driver
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run static test driver
@@ -355,37 +378,27 @@ jobs:
           MIMALLOC_SHOW_STATS: 1
           MIMALLOC_VERBOSE: 1
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --suppressions='${{ github.workspace }}/support/valgrind/memcheck.supp'
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --suppressions='${{ github.workspace }}/support/valgrind/memcheck.supp'
+          --tool=memcheck
           ./test_driver_experimental
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Check test driver of lock-free library with Valgrind Memcheck
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver_lock_free
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
-        working-directory: ${{ env.BINARY_DIR }}
-
-      - name: Run lock-free library test driver
-        run: >-
-          ./test_driver_lock_free
-          --order rand
-          --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run benchmarks
@@ -409,16 +422,17 @@ jobs:
           --reporter console::out=-::colour-mode=ansi
         working-directory: ${{ env.BINARY_DIR }}
 
-  gcc_release_x86_64_linux:
+  gcc_release_linux:
     name: Build (GCC Release Linux)
     env:
-      CC: /usr/bin/gcc-14
-      CXX: /usr/bin/g++-14
+      CC: /usr/bin/gcc-15
+      CXX: /usr/bin/g++-15
       CONFIGURE_PRESET_NAME: strict-compilation
       BUILD_PRESET_NAME: strict-compilation-release
       BINARY_DIR: ${{ github.workspace }}/out/build/strict-compilation/Release
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
     strategy:
+      fail-fast: false
       matrix:
         os:
           - ubuntu-26.04
@@ -477,6 +491,7 @@ jobs:
 
           cmake
           --preset '${{ env.CONFIGURE_PRESET_NAME }}'
+          -DMI_TRACK_VALGRIND=ON
 
       - name: Build
         run: >-
@@ -487,15 +502,14 @@ jobs:
 
       - name: Run and instrument test driver
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run static test driver
@@ -512,37 +526,26 @@ jobs:
           MIMALLOC_SHOW_STATS: 1
           MIMALLOC_VERBOSE: 1
         run: >-
-          /usr/bin/valgrind
-          --error-exitcode=1
-          --suppressions='${{ github.workspace }}/support/valgrind/memcheck.supp'
-          --tool=memcheck
+          valgrind
           --leak-check=full
           --show-leak-kinds=all
+          --suppressions='${{ github.workspace }}/support/valgrind/memcheck.supp'
+          --tool=memcheck
           ./test_driver_experimental
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Check test driver of lock-free library with Valgrind Memcheck
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver_lock_free
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
-        working-directory: ${{ env.BINARY_DIR }}
-
-      - name: Run lock-free library test driver
-        run: >-
-          ./test_driver_lock_free
-          --order rand
-          --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run benchmarks
@@ -574,9 +577,9 @@ jobs:
   #     BUILD_DIR: ${{ github.workspace }}/out/build/xcode
   #     BUILD_CONFIGURATION: Debug
   #     VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
-  #     XCODE_RELEASE: "26.5"
+  #     XCODE_RELEASE: "27.0"
 
-  #   runs-on: macos-26
+  #   runs-on: xcode-27
 
   #   steps:
   #     - name: Set default Xcode release
@@ -704,9 +707,9 @@ jobs:
   #     BUILD_DIR: ${{ github.workspace }}/out/build/xcode
   #     BUILD_CONFIGURATION: Debug
   #     VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
-  #     XCODE_RELEASE: "26.5"
+  #     XCODE_RELEASE: "27.0"
 
-  #   runs-on: macos-26
+  #   runs-on: xcode-27
 
   #   steps:
   #     - name: Set default Xcode release
@@ -833,9 +836,9 @@ jobs:
       BUILD_DIR: ${{ github.workspace }}/out/build/xcode
       BUILD_CONFIGURATION: Release
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
-      XCODE_RELEASE: "26.5"
+      XCODE_RELEASE: "27.0"
 
-    runs-on: macos-26
+    runs-on: xcode-27
 
     steps:
       - name: Set default Xcode release
@@ -952,14 +955,15 @@ jobs:
           --reporter console::out=-::colour-mode=ansi
         working-directory: ${{ env.BINARY_DIR }}
 
-  clang_debug_x86_64_linux:
-    name: Build (Clang Debug x86-64 Linux)
+  clang_debug_linux:
+    name: Build (Clang Debug Linux)
     env:
       CONFIGURE_PRESET_NAME: strict-compilation
       BUILD_PRESET_NAME: strict-compilation-debug
       BINARY_DIR: ${{ github.workspace }}/out/build/strict-compilation/Debug
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
     strategy:
+      fail-fast: false
       matrix:
         os:
           - ubuntu-26.04
@@ -1058,15 +1062,14 @@ jobs:
 
       - name: Run and instrument test driver
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run static test driver
@@ -1083,37 +1086,27 @@ jobs:
           MIMALLOC_SHOW_STATS: 1
           MIMALLOC_VERBOSE: 1
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --suppressions='${{ github.workspace }}/support/valgrind/memcheck.supp'
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --suppressions='${{ github.workspace }}/support/valgrind/memcheck.supp'
+          --tool=memcheck
           ./test_driver_experimental
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Check test driver of lock-free library with Valgrind Memcheck
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver_lock_free
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
-        working-directory: ${{ env.BINARY_DIR }}
-
-      - name: Run lock-free library test driver
-        run: >-
-          ./test_driver_lock_free
-          --order rand
-          --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run benchmarks
@@ -1137,14 +1130,15 @@ jobs:
           --reporter console::out=-::colour-mode=ansi
         working-directory: ${{ env.BINARY_DIR }}
 
-  clang_release_x86_64_linux:
-    name: Build (Clang Release x86-64 Linux)
+  clang_release_linux:
+    name: Build (Clang Release Linux)
     env:
       CONFIGURE_PRESET_NAME: strict-compilation
       BUILD_PRESET_NAME: strict-compilation-release
       BINARY_DIR: ${{ github.workspace }}/out/build/strict-compilation/Release
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
     strategy:
+      fail-fast: false
       matrix:
         os:
           - ubuntu-26.04
@@ -1241,15 +1235,14 @@ jobs:
 
       - name: Run and instrument test driver
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run static test driver
@@ -1266,36 +1259,26 @@ jobs:
           MIMALLOC_SHOW_STATS: 1
           MIMALLOC_VERBOSE: 1
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver_experimental
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Check test driver of lock-free library with Valgrind Memcheck
         run: >-
-          /usr/bin/valgrind
+          valgrind
           --error-exitcode=1
-          --tool=memcheck
           --leak-check=full
           --show-leak-kinds=all
+          --tool=memcheck
           ./test_driver_lock_free
           --order rand
           --reporter console::out=-::colour-mode=ansi
-          --success
-        working-directory: ${{ env.BINARY_DIR }}
-
-      - name: Run lock-free library test driver
-        run: >-
-          ./test_driver_lock_free
-          --order rand
-          --reporter console::out=-::colour-mode=ansi
-          --success
         working-directory: ${{ env.BINARY_DIR }}
 
       - name: Run benchmarks
@@ -1312,6 +1295,13 @@ jobs:
           --reporter console::out=-::colour-mode=ansi
         working-directory: ${{ env.BINARY_DIR }}
 
+      - name: Run benchmarks of lock-free library
+        run: >-
+          ./benchmark_driver_lock_free
+          --durations yes
+          --reporter console::out=-::colour-mode=ansi
+        working-directory: ${{ env.BINARY_DIR }}
+
   clang_asan_ubsan:
     name: Build (Clang AddressSanitizer and UndefinedBehaviorSanitizer)
     env:
@@ -1322,6 +1312,7 @@ jobs:
       ASAN_SYMBOLIZER_PATH: /usr/bin/llvm-symbolizer-23
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1:report_error_type=1:suppressions=${{ github.workspace }}/support/clang/ubsan_supp
     strategy:
+      fail-fast: false
       matrix:
         os:
           - ubuntu-26.04
@@ -1474,6 +1465,7 @@ jobs:
       TSAN_OPTIONS: enable_adaptive_delay=1:adaptive_delay_aggressiveness=50
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
     strategy:
+      fail-fast: false
       matrix:
         os:
           - ubuntu-26.04
