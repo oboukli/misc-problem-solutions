@@ -15,17 +15,48 @@ apt-get update
 
 apt-get install \
   --assume-yes \
+  --no-install-recommends \
   --quiet \
   ca-certificates \
+  cloc \
+  curl \
   doxygen \
   g++-16 \
   gcc-16 \
-  gnupg \
-  wget
+  gnupg
 
-wget --quiet --output-document=- \
-  https://apt.llvm.org/llvm-snapshot.gpg.key \
-  | gpg --dearmor --output /usr/share/keyrings/llvm-toolchain-23.gpg
+curl \
+  --fail \
+  --location \
+  --silent \
+  --show-error \
+  --proto '=https' \
+  --tlsv1.2 \
+  --connect-timeout 10 \
+  --max-time 60 \
+  --retry 3 \
+  --output /tmp/llvm-snapshot.gpg.asc \
+  https://apt.llvm.org/llvm-snapshot.gpg.key
+
+gpg \
+  --dearmor \
+  --batch \
+  --yes \
+  --output /tmp/llvm-snapshot.gpg \
+  /tmp/llvm-snapshot.gpg.asc
+
+EXPECTED_FINGERPRINT=6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+
+ACTUAL_FINGERPRINT="$(gpg \
+  --show-keys \
+  --with-colons /tmp/llvm-snapshot.gpg \
+  | awk -F: '$1 == "fpr" { print $10; exit }')"
+
+test "${ACTUAL_FINGERPRINT}" = "${EXPECTED_FINGERPRINT}"
+
+install -m 0644 \
+  /tmp/llvm-snapshot.gpg \
+  /usr/share/keyrings/llvm-toolchain-23.gpg
 
 printf '%s\n' \
   'deb [signed-by=/usr/share/keyrings/llvm-toolchain-23.gpg] https://apt.llvm.org/resolute/ llvm-toolchain-resolute-23 main' \
@@ -35,6 +66,7 @@ apt-get update
 
 apt-get install \
   --assume-yes \
+  --no-install-recommends \
   --quiet \
   clang-23 \
   clangd-23 \
@@ -48,16 +80,14 @@ apt-get install \
 
 apt-get clean --assume-yes
 
-rm -rf /tmp/*
-rm -rf /var/tmp/*
-rm -rf /var/log/*
+rm -f /tmp/llvm-snapshot.gpg.asc /tmp/llvm-snapshot.gpg
 rm -rf /var/lib/apt/lists/*
 
 update-alternatives --install /usr/bin/cc cc /usr/bin/clang-23 100
 update-alternatives --install /usr/bin/c++ c++ /usr/bin/clang++-23 100
 update-alternatives --install /usr/bin/ld ld /usr/bin/lld-23 100
 
-sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-16 160
-sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-16 160
+update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-16 160
+update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-16 160
 
 EOT

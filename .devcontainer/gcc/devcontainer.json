@@ -1,12 +1,12 @@
 {
-  "name": "ForFunDsaDevContainer",
+  "name": "GCC container",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "../Dockerfile",
+    "context": "../.."
   },
   "customizations": {
     "vscode": {
       "extensions": [
-        "DavidAnson.vscode-markdownlint",
         "EditorConfig.EditorConfig",
         "llvm-vs-code-extensions.lldb-dap",
         "llvm-vs-code-extensions.vscode-clangd",
@@ -15,23 +15,12 @@
       "settings": {
         "clangd.path": "/usr/bin/clangd-23",
         "clangd.arguments": [
-          "--compile-commands-dir=/out/"
+          "--compile-commands-dir=/workspaces/${localWorkspaceFolderBasename}/out",
+          "--query-driver=/usr/bin/gcc-16,/usr/bin/g++-16"
         ],
-        "cmake.copyCompileCommands": "/out/compile_commands.json",
+        "cmake.copyCompileCommands": "/workspaces/${localWorkspaceFolderBasename}/out/compile_commands.json",
         "cmake.debugConfig": {
           "environment": [
-            {
-              "name": "ASAN_OPTIONS",
-              "value": "check_initialization_order=1:detect_stack_use_after_return=1:detect_leaks=1"
-            },
-            {
-              "name": "ASAN_SYMBOLIZER_PATH",
-              "value": "/usr/bin/llvm-symbolizer-23"
-            },
-            {
-              "name": "UBSAN_OPTIONS",
-              "value": "halt_on_error=1:print_stacktrace=1:print_suppressions=1:report_error_type=1:suppressions=${workspaceFolder}/support/clang/ubsan_supp"
-            },
             {
               "name": "MIMALLOC_SHOW_ERRORS",
               "value": "1"
@@ -50,14 +39,8 @@
     }
   },
   "containerEnv": {
-    "CC": "/usr/bin/clang-23",
-    "CXX": "/usr/bin/clang++-23",
-    "VCPKG_DEFAULT_BINARY_CACHE": "/workspaces/${localWorkspaceFolderBasename}/out/vcpkg-cache",
-    "VCPKG_INSTALLED_DIR": "/workspaces/${localWorkspaceFolderBasename}/out/vcpkg_installed"
-  },
-  "remoteEnv": {
-    "CC": "/usr/bin/clang-23",
-    "CXX": "/usr/bin/clang++-23",
+    "CC": "/usr/bin/gcc-16",
+    "CXX": "/usr/bin/g++-16",
     "VCPKG_DEFAULT_BINARY_CACHE": "/workspaces/${localWorkspaceFolderBasename}/out/vcpkg-cache",
     "VCPKG_INSTALLED_DIR": "/workspaces/${localWorkspaceFolderBasename}/out/vcpkg_installed"
   },
@@ -65,13 +48,10 @@
     "ghcr.io/devcontainer-community/devcontainer-features/ninja-build.org:1": {},
     "ghcr.io/devcontainer-community/devcontainer-features/valgrind.org:1": {},
     "ghcr.io/devcontainers-extra/features/cmake:1": {},
-    "ghcr.io/msclock/features/vcpkg:2.0.0": {},
-    "ghcr.io/ttyrho/devcontainer-features/gcc:1": {
-      "installCPlusPlus": true
-    }
+    "ghcr.io/msclock/features/vcpkg:2.0.0": {}
   },
   "mounts": [
-    "source=${localWorkspaceFolderBasename}-out,target=/workspaces/${localWorkspaceFolderBasename}/out,type=volume"
+    "source=${localWorkspaceFolderBasename}-gcc-out,target=/workspaces/${localWorkspaceFolderBasename}/out,type=volume"
   ],
   "postCreateCommand": "sudo mkdir -p /workspaces/${localWorkspaceFolderBasename}/out/vcpkg-cache /workspaces/${localWorkspaceFolderBasename}/out/vcpkg_installed && sudo chown -R $(id -u):$(id -g) /workspaces/${localWorkspaceFolderBasename}/out"
 }
