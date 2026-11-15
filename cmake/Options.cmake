@@ -61,13 +61,13 @@ option(
 )
 
 option(
-  FORFUN_TSAN_BUILD
+  FORFUN_ASAN_UBSAN_BUILD
   ""
   OFF
 )
 
 option(
-  FORFUN_ASAN_UBSAN_BUILD
+  FORFUN_TSAN_BUILD
   ""
   OFF
 )
