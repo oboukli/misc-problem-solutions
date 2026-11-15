@@ -1,14 +1,15 @@
 # Solutions in C and C++ to Miscellaneous Programming Problems
 
 This is a repository of modern coding showcases and solutions to various popular
-programming problems, written in C89/C90, C++17, C++20, and C++23.
+programming problems, written in standard C90 and standard C++23.
 
 For some of the said problems, multiple solutions of varying efficiencies and
-trade-offs are provided, along with benchmarks, and full test coverage.
+trade-offs are provided.
 
-All solutions are driven by extensive automated testing, in addition to being
-statically and dynamically analyzed, and compiled under strict rules with the
-latest Clang, GCC, MSVC, and Apple Clang compilers.
+All solutions are provided with extensive tests, along with performance
+benchmarks. Some fuzz tests are also provided where applicable. In addition, the
+solutions are statically and dynamically analyzed, and compiled under strict
+rules with the latest Clang, GCC, MSVC, and Apple Clang compilers.
 
 This work may include code that experiment with non-production-grade techniques
 and/or patterns, e.g. recursion.
