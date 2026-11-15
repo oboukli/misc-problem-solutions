@@ -143,17 +143,26 @@ public:
 TEMPLATE_TEST_CASE_SIG(
     "Wait-free SWMR append buffer",
     "[swmr_append_buffer]",
-    ((typename Type, std::size_t Size), Type, Size),
-    (int, 4UZ),
-    (int, 8UZ),
-    (int, 16UZ),
-    (int, 17UZ)
-)
-{
-    using buffer_type = forfun::concurrency::wait_free::swmr_append_buffer<
+    // clang-format off
+    ((typename Type,
+        std::size_t Size,
+        template <
+            typename,
+            std::size_t,
+            std::size_t = std::hardware_destructive_interference_size>
+        typename Container),
         Type,
         Size,
-        std::hardware_destructive_interference_size>;
+        Container),
+    // clang-format on
+    (int, 4UZ, forfun::concurrency::wait_free::variant_1::swmr_append_buffer),
+    (int, 8UZ, forfun::concurrency::wait_free::variant_1::swmr_append_buffer),
+    (int, 16UZ, forfun::concurrency::wait_free::variant_1::swmr_append_buffer),
+    (int, 17UZ, forfun::concurrency::wait_free::variant_1::swmr_append_buffer)
+)
+{
+    using buffer_type
+        = Container<Type, Size, std::hardware_destructive_interference_size>;
 
     SECTION("Default-initialized buffer is empty")
     {
@@ -317,7 +326,7 @@ TEMPLATE_TEST_CASE_SIG(
     SECTION("Destructor call on empty buffer")
     {
         {
-            buffer_type const buffer{};
+            buffer_type const buffer;
         }
 
         SUCCEED();
@@ -348,20 +357,24 @@ TEMPLATE_TEST_CASE_SIG(
     }
 }
 
-#ifdef __clang__
-#pragma clang diagnostic pop
-#endif // __clang__
-
-TEST_CASE(
-    "Wait-free SWMR append buffer (miscellaneous cases)", "[swmr_append_buffer]"
+TEMPLATE_TEST_CASE_SIG(
+    "Wait-free SWMR append buffer (miscellaneous cases)",
+    "[swmr_append_buffer]",
+    // clang-format off
+    ((
+        template <
+            typename,
+            std::size_t,
+            std::size_t = std::hardware_destructive_interference_size>
+        typename Container),
+        Container),
+    // clang-format on
+    (forfun::concurrency::wait_free::variant_1::swmr_append_buffer)
 )
 {
     SECTION("One-element buffer resets and refills")
     {
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            1UZ,
-            std::hardware_destructive_interference_size>
+        Container<int, 1UZ, std::hardware_destructive_interference_size>
             buffer{};
 
         buffer.emplace_back(11);
@@ -387,10 +400,7 @@ TEST_CASE(
 
     SECTION("Reset call on full buffer")
     {
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            8UZ,
-            std::hardware_destructive_interference_size>
+        Container<int, 8UZ, std::hardware_destructive_interference_size>
             buffer{};
 
         buffer.emplace_back(1);
@@ -413,10 +423,7 @@ TEST_CASE(
 
         constexpr std::size_t const buffer_capacity{8};
 
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            8UZ,
-            std::hardware_destructive_interference_size>
+        Container<int, 8UZ, std::hardware_destructive_interference_size>
             buffer{};
 
         buffer.emplace_back(10);
@@ -457,10 +464,7 @@ TEST_CASE(
     SECTION("Destructor call on full buffer")
     {
         {
-            forfun::concurrency::wait_free::swmr_append_buffer<
-                int,
-                8UZ,
-                std::hardware_destructive_interference_size>
+            Container<int, 8UZ, std::hardware_destructive_interference_size>
                 buffer{};
 
             buffer.emplace_back(1);
@@ -480,7 +484,7 @@ TEST_CASE(
     {
         destructor_call_counter_guard const guard;
         {
-            forfun::concurrency::wait_free::swmr_append_buffer<
+            Container<
                 dummy_with_tracked_destructor,
                 4UZ,
                 std::hardware_destructive_interference_size>
@@ -514,7 +518,7 @@ TEST_CASE(
 
     SECTION("Reset call on a buffer of an aggregate type")
     {
-        forfun::concurrency::wait_free::swmr_append_buffer<
+        Container<
             dummy_aggregate,
             8UZ,
             std::hardware_destructive_interference_size>
@@ -540,7 +544,7 @@ TEST_CASE(
     {
         destructor_call_counter_guard const guard;
         {
-            forfun::concurrency::wait_free::swmr_append_buffer<
+            Container<
                 dummy_with_tracked_destructor,
                 4UZ,
                 std::hardware_destructive_interference_size>
@@ -576,10 +580,7 @@ TEST_CASE(
         // NOLINTNEXTLINE(cppcoreguidelines-init-variables)
         int volatile val /*[[indeterminate]]*/;
 
-        forfun::concurrency::wait_free::swmr_append_buffer<
-            int,
-            capacity,
-            std::hardware_destructive_interference_size>
+        Container<int, capacity, std::hardware_destructive_interference_size>
             buffer{};
 
         buffer.emplace_back(input_value);
@@ -634,8 +635,19 @@ TEST_CASE(
     }
 }
 
-TEST_CASE(
-    "Wait-free SWMR append buffer (concurrency cases)", "[swmr_append_buffer]"
+TEMPLATE_TEST_CASE_SIG(
+    "Wait-free SWMR append buffer (concurrency cases)",
+    "[swmr_append_buffer]",
+    // clang-format off
+    ((
+        template <
+            typename,
+            std::size_t,
+            std::size_t = std::hardware_destructive_interference_size>
+        typename Container),
+        Container),
+    // clang-format on
+    (forfun::concurrency::wait_free::variant_1::swmr_append_buffer)
 )
 {
     SECTION("One writer and one reader of int values (immediate write)")
@@ -645,7 +657,7 @@ TEST_CASE(
         static constexpr auto const expected
             = {208739, 208759, 208787, 208799, 208807, 208837, 208843, 208877};
 
-        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
+        using BufferType = Container<
             int,
             buffer_size,
             std::hardware_destructive_interference_size>;
@@ -702,7 +714,7 @@ TEST_CASE(
     {
         static constexpr std::size_t const buffer_size{8};
 
-        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
+        using BufferType = Container<
             dummy_aggregate,
             buffer_size,
             std::hardware_destructive_interference_size>;
@@ -775,7 +787,7 @@ TEST_CASE(
         static constexpr auto const expected
             = {208739, 208759, 208787, 208799, 208807, 208837, 208843, 208877};
 
-        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
+        using BufferType = Container<
             int,
             buffer_size,
             std::hardware_destructive_interference_size>;
@@ -838,7 +850,7 @@ TEST_CASE(
 
         static constexpr std::size_t const buffer_size{8};
 
-        using BufferType = forfun::concurrency::wait_free::swmr_append_buffer<
+        using BufferType = Container<
             dummy_aggregate,
             buffer_size,
             std::hardware_destructive_interference_size>;
@@ -906,3 +918,7 @@ TEST_CASE(
         REQUIRE_THAT(reader_bag, Catch::Matchers::RangeEquals(expected));
     }
 }
+
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif // __clang__

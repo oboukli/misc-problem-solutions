@@ -17,7 +17,7 @@
 
 TEST_CASE("SWMR append buffer benchmarking", "[benchmark][swmr_append_buffer]")
 {
-    using namespace forfun::concurrency;
+    using namespace forfun::concurrency::wait_free;
 
     static constexpr std::size_t const capacity{16};
 
@@ -28,7 +28,7 @@ TEST_CASE("SWMR append buffer benchmarking", "[benchmark][swmr_append_buffer]")
 
         .run(
             NAMEOF_RAW(
-                wait_free::swmr_append_buffer<
+                variant_1::swmr_append_buffer<
                     int,
                     capacity,
                     std::hardware_destructive_interference_size>{}
@@ -40,7 +40,7 @@ TEST_CASE("SWMR append buffer benchmarking", "[benchmark][swmr_append_buffer]")
                 // NOLINTNEXTLINE(cppcoreguidelines-init-variables)
                 int volatile val /*[[indeterminate]]*/;
 
-                wait_free::swmr_append_buffer<
+                variant_1::swmr_append_buffer<
                     int,
                     capacity,
                     std::hardware_destructive_interference_size>
