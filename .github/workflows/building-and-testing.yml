@@ -971,7 +971,7 @@ jobs:
         run: |-
           echo "Types: deb
           URIs: http://apt.llvm.org/resolute/
-          Suites: llvm-toolchain-resolute-22
+          Suites: llvm-toolchain-resolute-23
           Components: main
           Signed-By:
           $(wget --output-document \
@@ -987,23 +987,23 @@ jobs:
           sudo apt-get install
           --assume-yes
           --no-install-recommends
-          clang-22
-          clang-tools-22
-          libc++-22
-          libc++-22-dev
-          libc++abi-22-dev
-          lld-22
+          clang-23
+          clang-tools-23
+          libc++-23
+          libc++-23-dev
+          libc++abi-23-dev
+          lld-23
           mono-complete
           valgrind
 
           sudo update-alternatives
-          --install /usr/bin/cc cc /usr/bin/clang-22 100
+          --install /usr/bin/cc cc /usr/bin/clang-23 100
 
           sudo update-alternatives
-          --install /usr/bin/c++ c++ /usr/bin/clang++-22 100
+          --install /usr/bin/c++ c++ /usr/bin/clang++-23 100
 
           sudo update-alternatives
-          --install /usr/bin/ld ld /usr/bin/lld-22 100
+          --install /usr/bin/ld ld /usr/bin/lld-23 100
 
       - name: Check out repository
         uses: actions/checkout@v7
@@ -1156,7 +1156,7 @@ jobs:
         run: |-
           echo "Types: deb
           URIs: http://apt.llvm.org/resolute/
-          Suites: llvm-toolchain-resolute-22
+          Suites: llvm-toolchain-resolute-23
           Components: main
           Signed-By:
           $(wget --output-document \
@@ -1172,23 +1172,23 @@ jobs:
           sudo apt-get install
           --assume-yes
           --no-install-recommends
-          clang-22
-          clang-tools-22
-          libc++-22
-          libc++-22-dev
-          libc++abi-22-dev
-          lld-22
+          clang-23
+          clang-tools-23
+          libc++-23
+          libc++-23-dev
+          libc++abi-23-dev
+          lld-23
           mono-complete
           valgrind
 
           sudo update-alternatives
-          --install /usr/bin/cc cc /usr/bin/clang-22 100
+          --install /usr/bin/cc cc /usr/bin/clang-23 100
 
           sudo update-alternatives
-          --install /usr/bin/c++ c++ /usr/bin/clang++-22 100
+          --install /usr/bin/c++ c++ /usr/bin/clang++-23 100
 
           sudo update-alternatives
-          --install /usr/bin/ld ld /usr/bin/lld-22 100
+          --install /usr/bin/ld ld /usr/bin/lld-23 100
 
       - name: Check out repository
         uses: actions/checkout@v7
@@ -1319,7 +1319,7 @@ jobs:
       BINARY_DIR: ${{ github.workspace }}/out/build/clang-asan-ubsan
       VCPKG_BINARY_SOURCES: clear;nuget,GitHubPackages,readwrite
       ASAN_OPTIONS: check_initialization_order=1:detect_stack_use_after_return=1:detect_leaks=1
-      ASAN_SYMBOLIZER_PATH: /usr/bin/llvm-symbolizer-22
+      ASAN_SYMBOLIZER_PATH: /usr/bin/llvm-symbolizer-23
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1:report_error_type=1:suppressions=${{ github.workspace }}/support/clang/ubsan_supp
     strategy:
       matrix:
@@ -1333,7 +1333,7 @@ jobs:
         run: |-
           echo "Types: deb
           URIs: http://apt.llvm.org/resolute/
-          Suites: llvm-toolchain-resolute-22
+          Suites: llvm-toolchain-resolute-23
           Components: main
           Signed-By:
           $(wget --output-document \
@@ -1349,22 +1349,23 @@ jobs:
           sudo apt-get install
           --assume-yes
           --no-install-recommends
-          clang-22
-          clang-tools-22
-          libc++-22
-          libc++-22-dev
-          libc++abi-22-dev
-          lld-22
+          clang-23
+          clang-tools-23
+          libc++-23
+          libc++-23-dev
+          libc++abi-23-dev
+          libclang-rt-23-dev
+          lld-23
           mono-complete
 
           sudo update-alternatives
-          --install /usr/bin/cc cc /usr/bin/clang-22 100
+          --install /usr/bin/cc cc /usr/bin/clang-23 100
 
           sudo update-alternatives
-          --install /usr/bin/c++ c++ /usr/bin/clang++-22 100
+          --install /usr/bin/c++ c++ /usr/bin/clang++-23 100
 
           sudo update-alternatives
-          --install /usr/bin/ld ld /usr/bin/lld-22 100
+          --install /usr/bin/ld ld /usr/bin/lld-23 100
 
       - name: Check out repository
         uses: actions/checkout@v7
@@ -1484,7 +1485,7 @@ jobs:
         run: |-
           echo "Types: deb
           URIs: http://apt.llvm.org/resolute/
-          Suites: llvm-toolchain-resolute-22
+          Suites: llvm-toolchain-resolute-23
           Components: main
           Signed-By:
           $(wget --output-document \
@@ -1500,22 +1501,23 @@ jobs:
           sudo apt-get install
           --assume-yes
           --no-install-recommends
-          clang-22
-          clang-tools-22
-          libc++-22
-          libc++-22-dev
-          libc++abi-22-dev
-          lld-22
+          clang-23
+          clang-tools-23
+          libc++-23
+          libc++-23-dev
+          libc++abi-23-dev
+          libclang-rt-23-dev
+          lld-23
           mono-complete
 
           sudo update-alternatives
-          --install /usr/bin/cc cc /usr/bin/clang-22 100
+          --install /usr/bin/cc cc /usr/bin/clang-23 100
 
           sudo update-alternatives
-          --install /usr/bin/c++ c++ /usr/bin/clang++-22 100
+          --install /usr/bin/c++ c++ /usr/bin/clang++-23 100
 
           sudo update-alternatives
-          --install /usr/bin/ld ld /usr/bin/lld-22 100
+          --install /usr/bin/ld ld /usr/bin/lld-23 100
 
       - name: Check out repository
         uses: actions/checkout@v7
