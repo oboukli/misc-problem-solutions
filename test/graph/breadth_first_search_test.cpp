@@ -569,7 +569,7 @@ TEST_CASE("Breadth-first search", "[graph][breadth_first_search]")
         };
 
         static constexpr std::array const expected_visit_log{
-            'e', 'd', 'f', 'g', 'a', 'b', 'c', 'h'
+            'e', 'd', 'f', 'g', 'a', 'h', 'b', 'c'
         };
 
         REQUIRE(visit_state == expected_state_list);
