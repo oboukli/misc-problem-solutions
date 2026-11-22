@@ -11,8 +11,8 @@
 #define FORFUN_GRAPH_BREADTH_FIRST_SEARCH_HPP_
 
 #include <concepts>
-#include <deque>
 #include <utility>
+#include <vector>
 
 #include "forfun/graph/vertex.hpp"
 
@@ -32,35 +32,41 @@ template <typename Vertex, std::invocable<Vertex> Visitor>
 auto do_breadth_first_search_(
     vertex_adjacency_list<Vertex> const& adjacency_list,
     vertex_visit_state<Vertex>& visit_state,
-    Vertex const start,
+    std::vector<Vertex> const& frontier,
     Visitor step
 ) -> void
 {
-    std::deque<Vertex> to_visit{};
+    std::vector<Vertex> next_frontier{};
 
+    for (auto const& vertex : frontier)
+    {
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wnull-dereference"
 #endif // defined(__GNUC__) && !defined(__clang__)
 
-    for (auto const& adjacency : adjacency_list.find(start)->second)
-    {
-        if (std::as_const(visit_state).find(adjacency) == visit_state.cend())
+        for (auto const& adjacency : adjacency_list.find(vertex)->second)
         {
-            visit_state.emplace(adjacency);
-            step(adjacency);
+            if (std::as_const(visit_state).find(adjacency)
+                == visit_state.cend())
+            {
+                visit_state.emplace(adjacency);
+                step(adjacency);
 
-            to_visit.emplace_back(adjacency);
+                next_frontier.emplace_back(adjacency);
+            }
         }
-    }
 
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC diagnostic pop
 #endif // defined(__GNUC__) && !defined(__clang__)
+    }
 
-    for (auto const vertex : to_visit)
+    if (not next_frontier.empty())
     {
-        do_breadth_first_search_(adjacency_list, visit_state, vertex, step);
+        do_breadth_first_search_(
+            adjacency_list, visit_state, next_frontier, step
+        );
     }
 }
 
@@ -79,7 +85,9 @@ auto breadth_first_search(
     visit_state.emplace(start);
     step(start);
 
-    detail::do_breadth_first_search_(adjacency_list, visit_state, start, step);
+    detail::do_breadth_first_search_(
+        adjacency_list, visit_state, std::vector<Vertex>{start}, step
+    );
 }
 
 } // namespace recursive
