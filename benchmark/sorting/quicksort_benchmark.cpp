@@ -35,6 +35,8 @@ TEST_CASE("Quicksort benchmarking", "[benchmark][sorting][quicksort]")
                 };
                 static_assert(nums.size() == std::tuple_size_v<ContainerType>);
 
+                ankerl::nanobench::doNotOptimizeAway(nums);
+
                 quicksort(nums.begin(), nums.end());
 
                 ankerl::nanobench::doNotOptimizeAway(nums);
