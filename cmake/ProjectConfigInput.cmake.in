@@ -6,6 +6,11 @@
 
 @PACKAGE_INIT@
 
+include(CMakeFindDependencyMacro)
+
+find_dependency(Microsoft.GSL CONFIG)
+find_dependency(mimalloc CONFIG)
+
 cmake_path(
   APPEND_STRING
   CMAKE_FIND_PACKAGE_NAME

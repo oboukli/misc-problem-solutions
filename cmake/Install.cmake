@@ -78,6 +78,7 @@ install(
     forfun_lock_free
     forfun_math
     forfun_search
+    forfun_sequence
     forfun_sorting
   EXPORT "${export_set_name}"
   FILE_SET HEADERS DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
