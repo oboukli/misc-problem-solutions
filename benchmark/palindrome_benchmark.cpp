@@ -22,10 +22,12 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
     using std::data;
     using std::size;
 
-    static constexpr std::string_view const palindrome{
+    std::string_view palindrome{
         "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
         "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
     };
+
+    ankerl::nanobench::doNotOptimizeAway(palindrome);
 
     SECTION("Case-sensitive")
     {
@@ -36,7 +38,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(::forfun_s1_is_palindrome).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{::forfun_s1_is_palindrome(
                         data(palindrome), size(palindrome)
                     )};
@@ -47,7 +49,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(::forfun_s2_is_palindrome).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{::forfun_s2_is_palindrome(
                         data(palindrome), size(palindrome)
                     )};
@@ -58,7 +60,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(functional::is_palindrome<char>).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{
                         functional::is_palindrome(palindrome)
                     };
@@ -69,7 +71,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(iterator_based::is_palindrome<char>).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{
                         iterator_based::is_palindrome(palindrome)
                     };
@@ -80,7 +82,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(offset_based::is_palindrome<char>).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{offset_based::is_palindrome<char>(
                         data(palindrome), size(palindrome)
                     )};
@@ -92,7 +94,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
             .run(
                 NAMEOF_RAW(pointer_based_variant_1::is_palindrome<char>)
                     .c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{
                         pointer_based_variant_1::is_palindrome<char>(palindrome)
                     };
@@ -104,7 +106,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
             .run(
                 NAMEOF_RAW(pointer_based_variant_2::is_palindrome<char>)
                     .c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{
                         pointer_based_variant_2::is_palindrome<char>(palindrome)
                     };
@@ -115,7 +117,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(reverse_iterator_based::is_palindrome<char>).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const volatile r{
                         reverse_iterator_based::is_palindrome<char>(palindrome)
                     };
@@ -136,7 +138,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(::forfun_s1_is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{::forfun_s1_is_palindrome_ci(
                         data(palindrome), size(palindrome)
                     )};
@@ -147,7 +149,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(::forfun_s2_is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{::forfun_s2_is_palindrome_ci(
                         data(palindrome), size(palindrome)
                     )};
@@ -158,7 +160,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(functional::is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{functional::is_palindrome_ci(palindrome)};
 
                     ankerl::nanobench::doNotOptimizeAway(&r);
@@ -167,7 +169,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(iterator_based::is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{iterator_based::is_palindrome_ci(palindrome)};
 
                     ankerl::nanobench::doNotOptimizeAway(&r);
@@ -176,7 +178,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(offset_based::is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{offset_based::is_palindrome_ci(palindrome)};
 
                     ankerl::nanobench::doNotOptimizeAway(&r);
@@ -185,7 +187,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(pointer_based_variant_1::is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{
                         pointer_based_variant_1::is_palindrome_ci(palindrome)
                     };
@@ -196,7 +198,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(pointer_based_variant_2::is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{
                         pointer_based_variant_2::is_palindrome_ci(palindrome)
                     };
@@ -207,7 +209,7 @@ TEST_CASE("Palindrome benchmarking", "[benchmark][palindrome]")
 
             .run(
                 NAMEOF_RAW(reverse_iterator_based::is_palindrome_ci).c_str(),
-                [] noexcept -> void {
+                [&palindrome] noexcept -> void {
                     auto const r{
                         reverse_iterator_based::is_palindrome_ci(palindrome)
                     };

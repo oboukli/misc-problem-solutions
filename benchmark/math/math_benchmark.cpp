@@ -26,10 +26,9 @@ TEST_CASE("Integer division ceiling benchmarking", "[benchmark][math]")
         .run(
             NAMEOF_RAW(alternative::div_ceil).c_str(),
             [] noexcept -> void {
-                auto const volatile r{alternative::div_ceil(
-                    std::numeric_limits<int>::max(),
-                    std::numeric_limits<int>::max() - 1
-                )};
+                int const volatile a{std::numeric_limits<int>::max()};
+                int const volatile b{std::numeric_limits<int>::max() - 1};
+                auto const volatile r{alternative::div_ceil(a, b)};
                 ankerl::nanobench::doNotOptimizeAway(&r);
             }
         )
@@ -37,10 +36,9 @@ TEST_CASE("Integer division ceiling benchmarking", "[benchmark][math]")
         .run(
             NAMEOF_RAW(core::div_ceil).c_str(),
             [] noexcept -> void {
-                auto const volatile r{core::div_ceil(
-                    std::numeric_limits<int>::max(),
-                    std::numeric_limits<int>::max() - 1
-                )};
+                int const volatile a{std::numeric_limits<int>::max()};
+                int const volatile b{std::numeric_limits<int>::max() - 1};
+                auto const volatile r{core::div_ceil(a, b)};
                 ankerl::nanobench::doNotOptimizeAway(&r);
             }
         )

@@ -35,6 +35,8 @@ TEST_CASE("Insertion sort benchmarking", "[benchmark][sorting][insertion_sort]")
                 };
                 static_assert(nums.size() == std::tuple_size_v<ContainerType>);
 
+                ankerl::nanobench::doNotOptimizeAway(nums);
+
                 insertion_sort(nums.begin(), nums.end());
 
                 ankerl::nanobench::doNotOptimizeAway(nums);

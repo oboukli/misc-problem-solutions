@@ -35,6 +35,8 @@ TEST_CASE("Bubble sort benchmarking", "[benchmark][sorting][bubble_sort]")
                 };
                 static_assert(nums.size() == std::tuple_size_v<ContainerType>);
 
+                ankerl::nanobench::doNotOptimizeAway(nums);
+
                 plain::bubble_sort(nums.begin(), nums.end());
 
                 ankerl::nanobench::doNotOptimizeAway(nums);
@@ -48,6 +50,8 @@ TEST_CASE("Bubble sort benchmarking", "[benchmark][sorting][bubble_sort]")
                     9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5, 6
                 };
                 static_assert(nums.size() == std::tuple_size_v<ContainerType>);
+
+                ankerl::nanobench::doNotOptimizeAway(nums);
 
                 stl::bubble_sort(nums.begin(), nums.end());
 

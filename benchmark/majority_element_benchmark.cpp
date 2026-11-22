@@ -17,6 +17,15 @@
 TEST_CASE("Boyer-Moore majority benchmarking", "[benchmark][majority_element]")
 {
     using namespace forfun::majority_element;
+
+    std::array elements{
+        5, 7, 7, 7, 7, 5, 5, 7, 5, 5, 5, 7, 7, 5, 5, 5, 5, 7, 7, 7, 7, 5,
+        5, 7, 5, 5, 5, 7, 7, 5, 5, 5, 5, 7, 7, 7, 7, 5, 5, 7, 5, 5, 5, 7,
+        7, 5, 5, 5, 5, 7, 7, 7, 7, 5, 5, 7, 5, 5, 5, 7, 7, 5, 5, 5,
+    };
+
+    ankerl::nanobench::doNotOptimizeAway(elements);
+
     ankerl::nanobench::Bench()
 
         .title("Boyer-Moore majority")
@@ -24,13 +33,7 @@ TEST_CASE("Boyer-Moore majority benchmarking", "[benchmark][majority_element]")
 
         .run(
             NAMEOF_RAW(majority_element<std::array<int, 64>>).c_str(),
-            [] noexcept -> void {
-                static constexpr std::array const elements{
-                    5, 7, 7, 7, 7, 5, 5, 7, 5, 5, 5, 7, 7, 5, 5, 5,
-                    5, 7, 7, 7, 7, 5, 5, 7, 5, 5, 5, 7, 7, 5, 5, 5,
-                    5, 7, 7, 7, 7, 5, 5, 7, 5, 5, 5, 7, 7, 5, 5, 5,
-                    5, 7, 7, 7, 7, 5, 5, 7, 5, 5, 5, 7, 7, 5, 5, 5,
-                };
+            [&elements] noexcept -> void {
                 using ConstIter = decltype(elements)::const_iterator;
 
                 ConstIter const r{majority_element(elements)};
