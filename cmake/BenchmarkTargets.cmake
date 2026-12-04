@@ -43,6 +43,7 @@ forfun_target_config(
     "group_anagrams_benchmark.cpp"
     "hamming_weight_benchmark.cpp"
     "house_robber_benchmark.cpp"
+    "isomorphic_strings_benchmark.cpp"
     "last_stone_weight_benchmark.cpp"
     "longest_consecutive_sequence_benchmark.cpp"
     "lru_cache_benchmark.cpp"
