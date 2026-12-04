@@ -80,6 +80,7 @@ leveraged by this project:
 | Insertion Sort                                                     | [`include/forfun/sorting/insertion_sort.hpp`](include/forfun/sorting/insertion_sort.hpp)                                                       |
 | Integer division ceiling                                           | [`include/forfun/math/math.hpp`](include/forfun/math/math.hpp)                                                                                 |
 | Invert Binary Tree                                                 | [`src/forfun/graph/invert_binary_tree.cpp`](src/forfun/graph/invert_binary_tree.cpp)                                                           |
+| Isomorphic Strings                                                 | [`include/forfun/isomorphic_strings.hpp`](include/forfun/isomorphic_strings.hpp)                                                               |
 | Koko Eating Bananas                                                | [`include/forfun/search/koko_eating_bananas.hpp`](include/forfun/search/koko_eating_bananas.hpp)                                               |
 | Last Stone Weight                                                  | [`include/forfun/last_stone_weight.hpp`](include/forfun/last_stone_weight.hpp)                                                                 |
 | Least Recently Used (LRU) Cache                                    | [`src/forfun/lru_cache.cpp`](src/forfun/lru_cache.cpp)                                                                                         |
