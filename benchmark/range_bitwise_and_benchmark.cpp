@@ -4,7 +4,7 @@
 
 // SPDX-License-Identifier: MIT
 
-#include <cstddef>
+#include <cstdint>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -21,15 +21,15 @@ TEST_CASE(
 {
     using namespace forfun::range_bitwise_and;
 
-    std::size_t const volatile lower{0xccaaff0000aa0000};
-    std::size_t const volatile higher{0xee6b280000aa0000};
+    std::uint64_t const volatile lower{0xccaaff0000aa0000};
+    std::uint64_t const volatile higher{0xee6b280000aa0000};
 
     ankerl::nanobench::Bench()
 
         .title("Bitwise AND of numbers range")
 
         .run(
-            NAMEOF_RAW(variant_1::range_bitwise_and<std::size_t>).c_str(),
+            NAMEOF_RAW(variant_1::range_bitwise_and<std::uint64_t>).c_str(),
             [&lower, &higher] noexcept -> void {
                 auto const volatile result{
                     variant_1::range_bitwise_and(lower, higher)
@@ -39,7 +39,7 @@ TEST_CASE(
         )
 
         .run(
-            NAMEOF_RAW(variant_2::range_bitwise_and<std::size_t>).c_str(),
+            NAMEOF_RAW(variant_2::range_bitwise_and<std::uint64_t>).c_str(),
             [&lower, &higher] noexcept -> void {
                 auto const volatile result{
                     variant_2::range_bitwise_and(lower, higher)
@@ -49,7 +49,7 @@ TEST_CASE(
         )
 
         .run(
-            NAMEOF_RAW(variant_3::range_bitwise_and<std::size_t>).c_str(),
+            NAMEOF_RAW(variant_3::range_bitwise_and<std::uint64_t>).c_str(),
             [&lower, &higher] noexcept -> void {
                 auto const volatile result{
                     variant_3::range_bitwise_and(lower, higher)
