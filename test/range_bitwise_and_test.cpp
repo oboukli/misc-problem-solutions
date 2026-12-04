@@ -4,7 +4,7 @@
 
 // SPDX-License-Identifier: MIT
 
-#include <cstddef>
+#include <cstdint>
 #include <limits>
 
 #include <catch2/catch_template_test_macros.hpp>
@@ -16,9 +16,9 @@ TEMPLATE_TEST_CASE_SIG(
     "Bitwise AND of numbers range",
     "[range_bitwise_and]",
     (auto range_bitwise_and, range_bitwise_and),
-    forfun::range_bitwise_and::variant_1::range_bitwise_and<std::size_t>,
-    forfun::range_bitwise_and::variant_2::range_bitwise_and<std::size_t>,
-    forfun::range_bitwise_and::variant_3::range_bitwise_and<std::size_t>
+    forfun::range_bitwise_and::variant_1::range_bitwise_and<std::uint64_t>,
+    forfun::range_bitwise_and::variant_2::range_bitwise_and<std::uint64_t>,
+    forfun::range_bitwise_and::variant_3::range_bitwise_and<std::uint64_t>
 )
 {
     REQUIRE(range_bitwise_and(0UZ, 0UZ) == 0UZ);
@@ -51,10 +51,10 @@ TEMPLATE_TEST_CASE_SIG(
 
     REQUIRE(
         range_bitwise_and(
-            std::numeric_limits<std::size_t>::max(),
-            std::numeric_limits<std::size_t>::max()
+            std::numeric_limits<std::uint64_t>::max(),
+            std::numeric_limits<std::uint64_t>::max()
         )
-        == std::numeric_limits<std::size_t>::max()
+        == std::numeric_limits<std::uint64_t>::max()
     );
 
     // Benchmark case"
