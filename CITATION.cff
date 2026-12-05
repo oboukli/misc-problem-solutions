@@ -7,15 +7,14 @@ authors:
     family-names: Boukli Hacene
 repository-code: https://github.com/oboukli/misc-problem-solutions
 abstract: >-
-  This is a repository of modern coding showcases and solutions to various
-  popular programming problems, written in C90, C++17, C++20, and C++23.
+  This is a repository of coding showcases and solutions to various popular
+  programming problems, written in C90 and C++23.
 keywords:
   - algorithms
+  - c
   - c90
   - cplusplus
   - cpp
-  - cpp17
-  - cpp20
   - cpp23
   - data-structures
   - dsa
