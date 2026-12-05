@@ -10,7 +10,7 @@ include(cmake/Features.cmake)
 
 project(
   ForFunDsa
-  VERSION 0.1.0
+  VERSION 0.1.2
   LANGUAGES
     C
     CXX
