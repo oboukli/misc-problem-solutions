@@ -71,18 +71,20 @@ TEST_CASE("LRU cache benchmarking", "[benchmark][lrucache]")
             .relative(true)
 
             .run(
-                "stl::LRUCache",
+                "stl::lru_cache",
                 [] -> void {
-                    int const val{wrapper<stl::LRUCache>(lrucache_capacity)};
+                    int const val{wrapper<stl::lru_cache>(lrucache_capacity)};
 
                     ankerl::nanobench::doNotOptimizeAway(val);
                 }
             )
 
             .run(
-                "naive::LRUCache",
+                "linear_scan::lru_cache",
                 [] -> void {
-                    int const val{wrapper<naive::LRUCache>(lrucache_capacity)};
+                    int const val{
+                        wrapper<linear_scan::lru_cache>(lrucache_capacity)
+                    };
 
                     ankerl::nanobench::doNotOptimizeAway(val);
                 }
@@ -103,18 +105,20 @@ TEST_CASE("LRU cache benchmarking", "[benchmark][lrucache]")
             .relative(true)
 
             .run(
-                "stl::LRUCache",
+                "stl::lru_cache",
                 [] noexcept -> void {
-                    int const val{wrapper<stl::LRUCache>(lrucache_capacity)};
+                    int const val{wrapper<stl::lru_cache>(lrucache_capacity)};
 
                     ankerl::nanobench::doNotOptimizeAway(val);
                 }
             )
 
             .run(
-                "naive::LRUCache",
+                "linear_scan::lru_cache",
                 [] noexcept -> void {
-                    int const val{wrapper<naive::LRUCache>(lrucache_capacity)};
+                    int const val{
+                        wrapper<linear_scan::lru_cache>(lrucache_capacity)
+                    };
 
                     ankerl::nanobench::doNotOptimizeAway(val);
                 }

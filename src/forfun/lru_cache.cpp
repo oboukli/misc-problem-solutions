@@ -13,11 +13,11 @@
 
 namespace forfun::lrucache {
 
-namespace naive {
+namespace linear_scan {
 
-LRUCache::LRUCache(std::size_t const capacity) noexcept :
+lru_cache::lru_cache(std::size_t const capacity) noexcept :
     // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays)
-    cache_{std::make_unique<CacheItem[]>(capacity)}, capacity_{capacity}
+    cache_{std::make_unique<cache_item[]>(capacity)}, capacity_{capacity}
 {
     assert(capacity > 0UZ);
 }
@@ -28,7 +28,7 @@ LRUCache::LRUCache(std::size_t const capacity) noexcept :
     "-Wunsafe-buffer-usage-in-unique-ptr-array-access"
 #endif // __clang__
 
-[[nodiscard]] auto LRUCache::get(std::size_t const key) noexcept -> int
+[[nodiscard]] auto lru_cache::get(std::size_t const key) noexcept -> int
 {
     ++ticks_;
 
@@ -50,7 +50,7 @@ LRUCache::LRUCache(std::size_t const capacity) noexcept :
 }
 
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
-auto LRUCache::put(std::size_t const key, int const value) noexcept -> void
+auto lru_cache::put(std::size_t const key, int const value) noexcept -> void
 {
     assert(size_ <= capacity_);
 
@@ -97,18 +97,18 @@ auto LRUCache::put(std::size_t const key, int const value) noexcept -> void
 #pragma clang diagnostic pop
 #endif // __clang__
 
-} // namespace naive
+} // namespace linear_scan
 
 namespace stl {
 
-LRUCache::LRUCache(std::size_t const capacity) : capacity_{capacity}
+lru_cache::lru_cache(std::size_t const capacity) : capacity_{capacity}
 {
     assert(capacity > 0UZ);
 
     lookup_.reserve(capacity);
 }
 
-[[nodiscard]] auto LRUCache::get(std::size_t const key) noexcept -> int
+[[nodiscard]] auto lru_cache::get(std::size_t const key) noexcept -> int
 {
     auto const existing_key_iter{lookup_.find(key)};
     if (existing_key_iter == lookup_.end())
@@ -121,7 +121,7 @@ LRUCache::LRUCache(std::size_t const capacity) : capacity_{capacity}
     return existing_key_iter->second->second;
 }
 
-auto LRUCache::put(std::size_t const key, int const value) -> void
+auto lru_cache::put(std::size_t const key, int const value) -> void
 {
     using std::prev;
 

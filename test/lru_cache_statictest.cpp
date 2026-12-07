@@ -97,8 +97,8 @@ TEST_CASE("LRU cache concepts", "[lru_cache]")
 TEMPLATE_TEST_CASE(
     "LRU cache",
     "[lru_cache]",
-    forfun::lrucache::naive::LRUCache,
-    forfun::lrucache::stl::LRUCache
+    forfun::lrucache::linear_scan::lru_cache,
+    forfun::lrucache::stl::lru_cache
 )
 {
     using CacheType = TestType;

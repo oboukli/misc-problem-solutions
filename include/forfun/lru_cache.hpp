@@ -32,9 +32,9 @@ concept lru_cache = requires(T cache, std::size_t key, int val) {
 
 } // namespace concepts
 
-namespace naive {
+namespace linear_scan {
 
-struct CacheItem final {
+struct cache_item final {
     std::uint64_t ticks_{};
 
     std::size_t key_{};
@@ -43,20 +43,20 @@ struct CacheItem final {
 };
 
 /// Least recently used (LRU) cache.
-class LRUCache final {
+class lru_cache final {
 public:
     /// @pre @p capacity must be greater than zero.
-    explicit LRUCache(std::size_t capacity) noexcept;
+    explicit lru_cache(std::size_t capacity) noexcept;
 
-    LRUCache(LRUCache const&) noexcept = delete;
+    lru_cache(lru_cache const&) noexcept = delete;
 
-    LRUCache(LRUCache&&) noexcept = delete;
+    lru_cache(lru_cache&&) noexcept = delete;
 
-    ~LRUCache() noexcept = default;
+    ~lru_cache() noexcept = default;
 
-    auto operator=(LRUCache const&) noexcept -> LRUCache& = delete;
+    auto operator=(lru_cache const&) noexcept -> lru_cache& = delete;
 
-    auto operator=(LRUCache&&) noexcept -> LRUCache& = delete;
+    auto operator=(lru_cache&&) noexcept -> lru_cache& = delete;
 
     /// Updates access state and gets.
     /// @note Has side effect(s).
@@ -67,7 +67,7 @@ public:
 
 private:
     // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays)
-    std::unique_ptr<CacheItem[]> cache_;
+    std::unique_ptr<cache_item[]> cache_;
 
     std::size_t capacity_{};
 
@@ -76,26 +76,26 @@ private:
     std::uint64_t ticks_{};
 };
 
-} // namespace naive
+} // namespace linear_scan
 
 namespace stl {
 
 /// @remark Based on a solution by Simon Toth
 /// https://compiler-explorer.com/z/8PWETEYT8.
-class LRUCache final {
+class lru_cache final {
 public:
     /// @pre @p capacity must be greater than zero.
-    explicit LRUCache(std::size_t capacity);
+    explicit lru_cache(std::size_t capacity);
 
-    LRUCache(LRUCache const&) = delete;
+    lru_cache(lru_cache const&) = delete;
 
-    LRUCache(LRUCache&&) noexcept = delete;
+    lru_cache(lru_cache&&) noexcept = delete;
 
-    ~LRUCache() noexcept = default;
+    ~lru_cache() noexcept = default;
 
-    auto operator=(LRUCache const&) noexcept -> LRUCache& = delete;
+    auto operator=(lru_cache const&) noexcept -> lru_cache& = delete;
 
-    auto operator=(LRUCache&&) noexcept -> LRUCache& = delete;
+    auto operator=(lru_cache&&) noexcept -> lru_cache& = delete;
 
     /// Updates access state and gets.
     /// @note Has side effect(s).
