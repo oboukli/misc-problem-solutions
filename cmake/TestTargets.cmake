@@ -39,6 +39,7 @@ forfun_target_config(
     "graph/binary_tree_node_statictest.cpp"
     "hamming_weight_statictest.cpp"
     "isomorphic_strings_statictest.cpp"
+    "lru_cache_statictest.cpp"
     "majority_element_statictest.cpp"
     "math/math_statictest.cpp"
     "maximum_subarray_statictest.cpp"

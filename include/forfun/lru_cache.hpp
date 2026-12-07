@@ -24,10 +24,10 @@ namespace forfun::lrucache {
 namespace concepts {
 
 template <typename T>
-concept lru_cache = requires(T cache, std::size_t k, int v) {
-    { T(k) } -> std::same_as<T>;
-    { cache.put(k, v) } -> std::same_as<void>;
-    { cache.get(k) } -> std::same_as<int>;
+concept lru_cache = requires(T cache, std::size_t key, int val) {
+    { T(key) } -> std::same_as<T>;
+    { cache.put(key, val) } -> std::same_as<void>;
+    { cache.get(key) } -> std::same_as<int>;
 };
 
 } // namespace concepts
@@ -35,7 +35,7 @@ concept lru_cache = requires(T cache, std::size_t k, int v) {
 namespace naive {
 
 struct CacheItem final {
-    std::int64_t ticks_{};
+    std::uint64_t ticks_{};
 
     std::size_t key_{};
 
@@ -45,6 +45,7 @@ struct CacheItem final {
 /// Least recently used (LRU) cache.
 class LRUCache final {
 public:
+    /// @pre @p capacity must be greater than zero.
     explicit LRUCache(std::size_t capacity) noexcept;
 
     LRUCache(LRUCache const&) noexcept = delete;
@@ -57,21 +58,22 @@ public:
 
     auto operator=(LRUCache&&) noexcept -> LRUCache& = delete;
 
+    /// Updates access state and gets.
+    /// @note Has side effect(s).
     [[nodiscard]] auto get(std::size_t key) noexcept -> int;
 
+    /// Inserts or updates, making the key the most recently used.
     auto put(std::size_t key, int value) noexcept -> void;
 
 private:
-    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays)
+    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays)
     std::unique_ptr<CacheItem[]> cache_;
 
     std::size_t capacity_{};
 
     std::size_t size_{};
 
-    std::size_t least_recent_idx_{};
-
-    std::int64_t ticks_{};
+    std::uint64_t ticks_{};
 };
 
 } // namespace naive
@@ -82,6 +84,7 @@ namespace stl {
 /// https://compiler-explorer.com/z/8PWETEYT8.
 class LRUCache final {
 public:
+    /// @pre @p capacity must be greater than zero.
     explicit LRUCache(std::size_t capacity);
 
     LRUCache(LRUCache const&) = delete;
@@ -94,8 +97,11 @@ public:
 
     auto operator=(LRUCache&&) noexcept -> LRUCache& = delete;
 
+    /// Updates access state and gets.
+    /// @note Has side effect(s).
     [[nodiscard]] auto get(std::size_t key) noexcept -> int;
 
+    /// Inserts or updates, making the key the most recently used.
     auto put(std::size_t key, int value) -> void;
 
 private:

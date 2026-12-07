@@ -16,44 +16,37 @@ namespace forfun::lrucache {
 namespace naive {
 
 LRUCache::LRUCache(std::size_t const capacity) noexcept :
-    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays)
+    // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,modernize-avoid-c-arrays)
     cache_{std::make_unique<CacheItem[]>(capacity)}, capacity_{capacity}
 {
+    assert(capacity > 0UZ);
 }
+
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored \
+    "-Wunsafe-buffer-usage-in-unique-ptr-array-access"
+#endif // __clang__
 
 [[nodiscard]] auto LRUCache::get(std::size_t const key) noexcept -> int
 {
-    int result{-1};
-    std::int64_t lowest_tick_count{ticks_};
+    ++ticks_;
 
-    std::size_t i{};
-    for (; i < size_; ++i)
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+
+    for (std::size_t i{}; i < size_; ++i)
     {
         if (cache_[i].key_ == key)
         {
-            result = cache_[i].value_;
             cache_[i].ticks_ = ticks_;
-            break;
-        }
-        if (lowest_tick_count >= cache_[i].ticks_)
-        {
-            lowest_tick_count = cache_[i].ticks_;
-            least_recent_idx_ = i;
+
+            return cache_[i].value_;
         }
     }
 
-    for (; i < size_; ++i)
-    {
-        if (lowest_tick_count >= cache_[i].ticks_)
-        {
-            lowest_tick_count = cache_[i].ticks_;
-            least_recent_idx_ = i;
-        }
-    }
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 
-    ++ticks_;
-
-    return result;
+    return -1;
 }
 
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
@@ -61,13 +54,24 @@ auto LRUCache::put(std::size_t const key, int const value) noexcept -> void
 {
     assert(size_ <= capacity_);
 
+    ++ticks_;
+
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+
+    std::size_t least_recent_idx{};
     for (std::size_t i{}; i < size_; ++i)
     {
         if (cache_[i].key_ == key)
         {
             cache_[i].value_ = value;
+            cache_[i].ticks_ = ticks_;
 
             return;
+        }
+
+        if (cache_[i].ticks_ < cache_[least_recent_idx].ticks_)
+        {
+            least_recent_idx = i;
         }
     }
 
@@ -82,10 +86,16 @@ auto LRUCache::put(std::size_t const key, int const value) noexcept -> void
         return;
     }
 
-    cache_[least_recent_idx_].key_ = key;
-    cache_[least_recent_idx_].value_ = value;
-    cache_[least_recent_idx_].ticks_ = ticks_;
+    cache_[least_recent_idx].key_ = key;
+    cache_[least_recent_idx].value_ = value;
+    cache_[least_recent_idx].ticks_ = ticks_;
+
+    // NOLINTEND(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
 }
+
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif // __clang__
 
 } // namespace naive
 
@@ -93,6 +103,8 @@ namespace stl {
 
 LRUCache::LRUCache(std::size_t const capacity) : capacity_{capacity}
 {
+    assert(capacity > 0UZ);
+
     lookup_.reserve(capacity);
 }
 
@@ -122,6 +134,7 @@ auto LRUCache::put(std::size_t const key, int const value) -> void
         iter_existing_key != lookup_.end())
     {
         iter_existing_key->second->second = value;
+        cache_.splice(cache_.end(), cache_, iter_existing_key->second);
 
         return;
     }
